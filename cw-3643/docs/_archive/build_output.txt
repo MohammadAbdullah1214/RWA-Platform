@@ -1,0 +1,111 @@
+nohup: ignoring input
+\n== Building (default) in /home/muneeb/Desktop/NewFolder/my_first_cw with cosmwasm/optimizer:0.17.0 ==
+1.86.0-x86_64-unknown-linux-musl (active, default)
+cargo 1.86.0 (adf9b6ad1 2025-02-28)
+Building project /code ...
+Found workspace member entries: ["contracts/cw3643-token", "contracts/onchainid", "contracts/identity_registry", "contracts/identity_registry_storage", "contracts/compliance_contract", "contracts/trusted_issuers_registry", "contracts/claim_topics_registry", "contracts/trex_factory"]
+Package directories: ["contracts/claim_topics_registry", "contracts/compliance_contract", "contracts/cw3643-token", "contracts/identity_registry", "contracts/identity_registry_storage", "contracts/onchainid", "contracts/trex_factory", "contracts/trusted_issuers_registry"]
+Contracts to be built: ["contracts/claim_topics_registry", "contracts/compliance_contract", "contracts/cw3643-token", "contracts/identity_registry", "contracts/identity_registry_storage", "contracts/onchainid", "contracts/trex_factory", "contracts/trusted_issuers_registry"]
+Building claim_topics_registry_cw with features {}
+Building "claim_topics_registry_cw" ...
+   Compiling proc-macro2 v1.0.104
+   Compiling quote v1.0.42
+   Compiling unicode-ident v1.0.22
+   Compiling serde_core v1.0.228
+   Compiling typenum v1.19.0
+   Compiling version_check v0.9.5
+   Compiling serde v1.0.228
+   Compiling zmij v1.0.8
+   Compiling autocfg v1.5.0
+   Compiling serde_json v1.0.148
+   Compiling memchr v2.7.6
+   Compiling generic-array v0.14.9
+   Compiling itoa v1.0.17
+   Compiling num-traits v0.2.19
+   Compiling schemars v0.8.22
+   Compiling thiserror v1.0.69
+   Compiling dyn-clone v1.0.20
+   Compiling unicode-xid v0.2.6
+   Compiling cfg-if v1.0.4
+   Compiling hex v0.4.3
+   Compiling bnum v0.11.0
+   Compiling base64 v0.22.1
+   Compiling static_assertions v1.1.0
+   Compiling syn v2.0.112
+   Compiling cosmwasm-core v2.3.0
+   Compiling semver v1.0.27
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.6
+   Compiling rmp v0.8.15
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_derive_internals v0.29.1
+   Compiling serde_derive v1.0.228
+   Compiling thiserror-impl v1.0.69
+   Compiling schemars_derive v0.8.22
+   Compiling derive_more-impl v1.0.0
+   Compiling cosmwasm-derive v2.3.0
+   Compiling cosmwasm-schema-derive v2.3.0
+   Compiling derive_more v1.0.0
+   Compiling serde-json-wasm v1.0.1
+   Compiling rmp-serde v1.3.1
+   Compiling cosmwasm-std v2.3.0
+   Compiling cosmwasm-schema v2.3.0
+   Compiling cw-storage-plus v2.0.0
+   Compiling cw2 v2.0.0
+   Compiling claim_topics_registry_cw v0.2.0 (/code/contracts/claim_topics_registry)
+    Finished `release` profile [optimized] target(s) in 1m 01s
+Building compliance_contract_cw with features {}
+Building "compliance_contract_cw" ...
+   Compiling compliance_contract_cw v0.2.0 (/code/contracts/compliance_contract)
+    Finished `release` profile [optimized] target(s) in 9.60s
+Building "cw3643_token" ...
+Building cw3643_token with features {}
+   Compiling base64ct v1.6.0
+   Compiling cw3643_token v0.2.0 (/code/contracts/cw3643-token)
+    Finished `release` profile [optimized] target(s) in 23.07s
+Building identity_registry_cw with features {}
+Building "identity_registry_cw" ...
+   Compiling identity_registry_cw v0.2.0 (/code/contracts/identity_registry)
+    Finished `release` profile [optimized] target(s) in 9.14s
+Building identity_registry_storage_cw with features {}
+Building "identity_registry_storage_cw" ...
+   Compiling identity_registry_storage_cw v0.2.0 (/code/contracts/identity_registry_storage)
+    Finished `release` profile [optimized] target(s) in 7.63s
+Building onchainid_cw with features {}
+Building "onchainid_cw" ...
+   Compiling onchainid_cw v0.2.0 (/code/contracts/onchainid)
+    Finished `release` profile [optimized] target(s) in 7.55s
+Building trex_factory with features {}
+Building "trex_factory" ...
+   Compiling trex_factory v0.2.0 (/code/contracts/trex_factory)
+    Finished `release` profile [optimized] target(s) in 14.97s
+Building trusted_issuers_registry_cw with features {}
+Building "trusted_issuers_registry_cw" ...
+   Compiling trusted_issuers_registry_cw v0.2.0 (/code/contracts/trusted_issuers_registry)
+    Finished `release` profile [optimized] target(s) in 7.18s
+Optimizing artifacts ...
+Optimizing claim_topics_registry_cw.wasm ...
+Optimizing compliance_contract_cw.wasm ...
+Optimizing cw3643_token.wasm ...
+Optimizing identity_registry_cw.wasm ...
+Optimizing identity_registry_storage_cw.wasm ...
+Optimizing onchainid_cw.wasm ...
+Optimizing trex_factory.wasm ...
+Optimizing trusted_issuers_registry_cw.wasm ...
+Post-processing artifacts...
+1565a7865fe6a1884d378def8c4877ebbc0c19c0e89253f3e1b36be3619f697d  claim_topics_registry.wasm
+196b222faf08b509249b7bbf0df86914d9ed916e4434ebbb6cd150f2380b1d93  claim_topics_registry_cw.wasm
+4a33b504a1a749ea9c3709e864ccc704d982a63a258a40baed6c3e3201c66007  compliance_contract.wasm
+45ca9c6fd0e0934801834b0f0db83969a2311ef95e44c9a3d02d8e0e0e083818  compliance_contract_cw.wasm
+e529d4243984533b5434d3b1a1a5b498822d71a4f6e289e57b486f086bf1cffe  cw3643_token.wasm
+e4e50ff566e76b36ce13c1bc6f2d1babb6f84548280301206698f6a204b07ae9  identity_registry.wasm
+357971c76a3687d04fb24fd0b673b1fb5efb084f903cc5957728f4ed856dd0b8  identity_registry_cw.wasm
+d4ad5b1f8afd8715ba5d2f852af7c85ae845ec54c6484fdee5500b76b3d555d9  identity_registry_storage_cw.wasm
+c60d71f5daa21df5a38a68bfc57951237ab894a1dd99f10e5ebb69f063c9e443  onchainid.wasm
+3c14db83248ef5d0fac32275d5b40b83b098139d635149dae70f61cb4d1fc6f5  onchainid_cw.wasm
+a11710fbfb2526b85d5e152c14af79975bde7a3fe96900de9ccf5cafe53e22eb  trex_factory.wasm
+6176563da96d9085d3e71cf333eaf28c092122cf942391bd048e188fff5b0d22  trusted_issuers_registry.wasm
+0e86fbf91c3889c9076de6ab63945a605bf236402593cc64c5ff89f24de416c5  trusted_issuers_registry_cw.wasm
+Done.
+\nAll optimized artifacts are in /home/muneeb/Desktop/NewFolder/my_first_cw/artifacts

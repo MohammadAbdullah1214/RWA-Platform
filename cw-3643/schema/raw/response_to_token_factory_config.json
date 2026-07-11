@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Nullable_TokenFactoryConfig",
+  "anyOf": [
+    {
+      "$ref": "#/definitions/TokenFactoryConfig"
+    },
+    {
+      "type": "null"
+    }
+  ],
+  "definitions": {
+    "TokenFactoryConfig": {
+      "type": "object",
+      "required": [
+        "emit_msgs",
+        "enabled"
+      ],
+      "properties": {
+        "denom_format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "emit_msgs": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "type_url_burn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type_url_change_admin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type_url_create": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type_url_mint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type_url_set_metadata": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

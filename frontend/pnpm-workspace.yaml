@@ -1,0 +1,8 @@
+allowBuilds:
+  bufferutil: true
+  keccak: true
+  protobufjs: true
+  secp256k1: true
+  sharp: true
+  tiny-secp256k1: true
+  utf-8-validate: true

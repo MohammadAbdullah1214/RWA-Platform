@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = [
+    "contracts/cw3643-token",
+    "contracts/onchainid",
+    "contracts/identity_registry",
+    "contracts/identity_registry_storage",
+    "contracts/compliance_contract",
+    "contracts/trusted_issuers_registry",
+    "contracts/claim_topics_registry",
+    "contracts/trex_factory",
+    "contracts/max_balance_module",
+    "contracts/max_holders_module",
+    "contracts/time_lock_module",
+    "contracts/transfer_window_module",
+    "contracts/conditional_transfer_module",
+]
+
+[workspace.package]
+version = "0.2.0"
+authors = ["Shahnilsharma <muneeb>"]
+edition = "2021"
+repository = "https://github.com/Shahnilsharma/cw-3643"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+cosmwasm-schema = "2.2.0"
+cosmwasm-std = { version = "2.2.0", features = ["cosmwasm_1_4"] }
+cw-storage-plus = "2.0.0"
+cw2 = "2.0.0"
+schemars = "0.8.16"
+serde = { version = "1.0.197", default-features = false, features = ["derive"] }
+thiserror = "1.0.58"
+base64ct = { version = "=1.6.0", default-features = false, features = ["alloc"] }
+serde_json = "1.0"
+
+# Dev dependencies
+cw-multi-test = "2.0.0"
+bech32 = "0.8.0"
+
+# Internal contracts (for cross-contract testing)
+cw3643_token = { path = "contracts/cw3643-token" }
+onchainid_cw = { path = "contracts/onchainid" }
+identity_registry_cw = { path = "contracts/identity_registry" }
+compliance_contract_cw = { path = "contracts/compliance_contract" }
+trusted_issuers_registry_cw = { path = "contracts/trusted_issuers_registry" }
+claim_topics_registry_cw = { path = "contracts/claim_topics_registry" }
+max_balance_module_cw = { path = "contracts/max_balance_module" }
+max_holders_module_cw = { path = "contracts/max_holders_module" }
+time_lock_module_cw = { path = "contracts/time_lock_module" }
+transfer_window_module_cw = { path = "contracts/transfer_window_module" }
+conditional_transfer_module_cw = { path = "contracts/conditional_transfer_module" }
+
+[profile.release]
+opt-level = 3
+debug = false
+rpath = false
+lto = true
+debug-assertions = false
+codegen-units = 1
+panic = 'abort'
+incremental = false
+overflow-checks = true
+
+

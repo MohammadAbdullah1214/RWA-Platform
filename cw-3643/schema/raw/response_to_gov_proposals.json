@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Array_of_GovProposalResponse",
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/GovProposalResponse"
+  },
+  "definitions": {
+    "GovProposalResponse": {
+      "type": "object",
+      "required": [
+        "action",
+        "approvals",
+        "creation_time",
+        "executed",
+        "id",
+        "proposer",
+        "timelock_end"
+      ],
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "approvals": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "creation_time": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "executed": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "proposer": {
+          "type": "string"
+        },
+        "timelock_end": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

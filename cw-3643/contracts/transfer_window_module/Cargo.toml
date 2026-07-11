@@ -1,0 +1,28 @@
+[package]
+name = "transfer_window_module_cw"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description = "CW-3643 compliance module: allows transfers only during platform-opened windows"
+repository.workspace = true
+license.workspace = true
+keywords = ["cosmwasm", "cw3643", "compliance", "security-token"]
+categories = ["cryptography::cryptocurrencies"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+library = []
+
+[dependencies]
+cosmwasm-std.workspace = true
+cosmwasm-schema.workspace = true
+cw-storage-plus.workspace = true
+cw2.workspace = true
+schemars.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+cw-multi-test.workspace = true

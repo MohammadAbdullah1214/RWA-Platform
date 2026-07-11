@@ -1,0 +1,31 @@
+{
+  "_comment": "Copy to wallets.json (gitignored) and paste TESTNET mnemonics. Never use mainnet keys. Any wallet you omit (or leave as a placeholder starting with '<') is auto-generated and persisted to out/runtime-wallets.json on first use — you only need to fund `owner` from a wallet you already control; `owner` then self-funds the rest via ensureBalances().",
+  "rpc": "https://public-zigchain-testnet-rpc.numia.xyz:443",
+  "rpcs": [
+    "https://public-zigchain-testnet-rpc.numia.xyz:443",
+    "https://rpc.zig-test-2.zigchain.io"
+  ],
+  "chainId": "zig-test-2",
+  "denom": "uzig",
+  "codeIds": {
+    "onchainid": 2400,
+    "claim_topics_registry": 2401,
+    "trusted_issuers_registry": 2402,
+    "identity_registry_storage": 2403,
+    "identity_registry": 2404,
+    "token": 2436,
+    "factory": 2406,
+    "compliance": 2434,
+    "max_balance_module": 2395,
+    "max_holders_module": 2396,
+    "time_lock_module": 2397,
+    "transfer_window_module": 2398,
+    "conditional_transfer_module": 2399
+  },
+  "wallets": {
+    "owner": "<PASTE OWNER/FACTORY-ADMIN MNEMONIC, OR OMIT TO AUTO-GENERATE + FUND YOURSELF>",
+    "issuer": "<OPTIONAL; auto-generated + self-funded by owner if omitted>",
+    "investor": "<OPTIONAL; auto-generated + self-funded by owner if omitted>",
+    "investor2": "<OPTIONAL; auto-generated + self-funded by owner if omitted>"
+  }
+}

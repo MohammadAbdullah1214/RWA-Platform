@@ -1,0 +1,6 @@
+# Never commit real keys
+wallets.json
+*.secret
+*.secret.json
+out/
+node_modules/

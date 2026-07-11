@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ConfigResponse",
+  "type": "object",
+  "required": [
+    "compliance_hub",
+    "owner"
+  ],
+  "properties": {
+    "compliance_hub": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "unlock_time": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0.0
+    }
+  },
+  "additionalProperties": false
+}

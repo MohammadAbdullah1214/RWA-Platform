@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RolesResponse",
+  "type": "object",
+  "required": [
+    "controller",
+    "issuer",
+    "owner"
+  ],
+  "properties": {
+    "controller": {
+      "type": "string"
+    },
+    "issuer": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

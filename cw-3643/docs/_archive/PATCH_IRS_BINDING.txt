@@ -1,0 +1,32 @@
+# Add this section after token creation in deploy_and_test_complete.sh
+# Around line 361, after getting Asset addresses
+
+# 3.2.1 CRITICAL: Bind IR to IRS (Required for IRS integration)
+log_info "Binding Asset 1 IR to IRS..."
+execute_tx "Bind IR to IRS" zigchaind tx wasm execute "$IDENTITY_REGISTRY_STORAGE" \
+    '{
+        "bind_identity_registry": {
+            "registry": "'"$ASSET1_IR"'"
+        }
+    }' \
+    --from "$OWNER" \
+    --node "$NODE" \
+    --chain-id "$CHAIN_ID" \
+    --gas auto \
+    --gas-prices "$GAS_PRICES" \
+    --gas-adjustment "$GAS_ADJUSTMENT" \
+    --yes \
+    -o json
+
+wait_for_block
+
+# Verify IRS now tracks this IR
+linked_registries=$(execute_query "Verifying IRS linked registries" "$IDENTITY_REGISTRY_STORAGE" \
+    '{"linked_registries":{}}' | jq -r '.data.registries[]')
+
+if echo "$linked_registries" | grep -q "$ASSET1_IR"; then
+    log_success "✓ Asset 1 IR successfully bound to IRS"
+else
+    log_error "✗ Asset 1 IR binding to IRS failed"
+    exit 1
+fi

@@ -1,0 +1,8 @@
+{"factory_create_denom":{
+  "subdenom":"usdc",
+  "minting_cap":"1000000000",
+  "can_change_minting_cap":true,
+  "description":"USDC test denom",
+  "uri":null,
+  "uri_hash":null
+}}

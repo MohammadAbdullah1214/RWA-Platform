@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InstantiateMsg",
+  "type": "object",
+  "required": [
+    "owner"
+  ],
+  "properties": {
+    "identity_registry": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "owner": {
+      "type": "string"
+    },
+    "token": {
+      "description": "Token contract allowed to call Transferred/Created/Destroyed callbacks. Optional for backward compatibility; bind with `SetToken` post-deploy if omitted.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

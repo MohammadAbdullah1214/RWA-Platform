@@ -1,0 +1,27 @@
+{
+  "name": "cw3643-qa-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Onchain QA runner for the CW-3643 T-REX suite + modular compliance (ZigChain testnet)",
+  "scripts": {
+    "setup": "node --experimental-global-webcrypto phase0_setup.mjs",
+    "identity": "node --experimental-global-webcrypto phase1_identity.mjs",
+    "transfer": "node --experimental-global-webcrypto phase2_transfer.mjs",
+    "modules": "node --experimental-global-webcrypto phase3_compliance_modules.mjs",
+    "multi": "node --experimental-global-webcrypto phase4_multi_module.mjs",
+    "batch": "node --experimental-global-webcrypto phase5_create_time_module_batch.mjs",
+    "mintcompliance": "node --experimental-global-webcrypto phase6_mint_compliance.mjs",
+    "roleflow": "node --experimental-global-webcrypto phase7_role_flow.mjs",
+    "all": "npm run setup && npm run identity && npm run transfer && npm run modules && npm run multi && npm run batch && npm run mintcompliance && npm run roleflow",
+    "inspect": "node --experimental-global-webcrypto inspect.mjs"
+  },
+  "dependencies": {
+    "@cosmjs/cosmwasm-stargate": "^0.37.0",
+    "@cosmjs/proto-signing": "^0.37.0",
+    "@cosmjs/stargate": "^0.37.0"
+  },
+  "overrides": {
+    "@scure/base": "1.2.6"
+  }
+}

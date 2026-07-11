@@ -1,0 +1,1562 @@
+## Whitepaper
+
+# ERC
+
+## TheT-REXprotocol(TokenforRegulatedEXchanges)
+
+```
+Thetokenstandardforreal-worldassettokenization
+```
+Version4.0-May23rd, 2023
+ThesourcecodeisavailableunderGPL3.0licenseonGithub:https://github.com/TokenySolutions
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+## TABLEOFCONTENT
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+```
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+```
+- *****
+- Executivesummary
+   - Overview
+   - ERC3643Permissionedtokens
+   - Onchainidentitiesmanagement
+   - Overview
+   - Basedonstandards
+      - CompatibilitywithTokenstandards
+      - IdentitystandardsontheBlockchain
+   - T-REXComponents(Smartcontractslibrary)
+      - ONCHAINID
+      - IdentityRegistry
+      - IdentityRegistryStorage
+      - TrustedIssuersRegistry
+      - ClaimTopicsRegistry
+      - PermissionedToken
+      - ModularCompliance
+      - ImplementationAuthority
+      - Factory
+      - Additionalsmartcontracts
+   - Stakeholders
+      - Overview
+      - Issuer
+      - Claimissuers
+      - Distributors,ExchangesandDeFi
+         - DirectP2PTrades
+         - DecentralizedExchangeswithoffchainorderbook
+         - DecentralizedExchange-AutomatedMarketMakers
+         - CentralizedExchange(CEX)-InvestorOwnedWallet
+         - CentralizedExchange-PooledWallets
+   - T-REXprocesses
+      - Securitytokendeployment-standaloneapproach,noproxy
+      - T-REXFactorydeployment
+      - SecurityTokenDeployment-ProxyapproachusingtheFactory
+
+
+Updatingtrustedclaimissuersandtrustedclaimtopics 34
+Creationofidentitiesontheblockchain 34
+Claimaddition 36
+Userregistrationintheidentityregistry 38
+Complianttransferofownership 39
+**Tokenownershipontheblockchain 40**
+
+**Conclusion 41**
+
+## *****
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+```
+Contributors:
+JoachimLebrun,
+LucFalempin,
+KevinThizy,
+TonyMalghem,
+XaviAznal,
+ThaddeeBousselin,
+FabriceCroiseaux
+```
+## Executivesummary
+
+TheadventofBitcoinandothercryptocurrenciessparkedaninitialwaveofInitialCoinOfferings(ICOs),
+leveragingDistributedLedgerTechnology(DLT)forissuingdiversedigitalassetsintheformofutility
+tokens^1 ,whichdemonstratedthepotentialofblockchainasasharedinfrastructurefortransferringassets.
+
+By directlymanaging tokensin theirwallets,userscould transferthe tokenownershippeer-to-peer
+without intermediaries, bringing unprecedented efficiency, accessibility, and liquidity to the
+cryptocurrencymarket.
+
+Financialmarkets,especiallyprivatemarkets,arecravingthesamelevelofefficiency,accessibility,and
+liquidity.Thecatchisthattokenizedsecurities,orsecuritytokenscannotbepermissionlesstokenslike
+utilitytokens,whichcanbetransferredtoanyone.Theymustbepermissionedtokensinordertotrack
+ownershipandmakesurethatonlyeligibleinvestorscanholdtokens,inordertocomplywithsecurities
+laws.
+
+Globalregulatorybodiesnowincreasinglyrecognizethesetokensassecurities,requiringenforcementof
+compliance with existing securities laws, including stringent Know Your Customer (KYC) and
+Anti-MoneyLaundering(AML)regulations.
+
+Theopen-sourceERC3643tokenstandardanditsT-REXimplementationweredesignedtoaddressthis
+need to support compliant issuance andmanagement of permissioned tokens, that are suitable for
+
+(^1) Inthisdocument,wewillreferto:
+
+- **Utilitytokens** :arecryptocurrencytokensthatmerelygranttokenholdersaccessortherighttoparticipateon
+    platform(s).WhenyouthinkofInitialCoinOfferings(ICOs)utilitytokensarethetokensofferedtoinvestorsandgrant
+    theinvestorzerorightstotheunderlyingissuersbusiness.
+- **Securitytokens** (or **digitalsecurities** / **tokenizedsecurities** ):aresecuritiesrepresentedonablockchain.Thesetokens
+    grantinvestorsrightsakintothoseoftraditionalsecurities,encompassingequity,debt,andmore.Theycanrepresent
+    anyassetclass,includingsmallbusinessesandrealestate.IssuerscanconductSecurityTokenOfferings(STOs)to
+    raisefunds,however,securitytokensaresecurities,requiredtocomplywithtraditionalsecuritieslaws.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+tokenizedsecurities,eitheronapeer-to-peerbasisorthroughregulatedtradingplatforms.Thesetokens
+areissued infull compliancewiththerulesspecifiedbytheinvestors(viaon-chainidentity)andthe
+offerings based onissuers' guidelines. Furthermore,control mechanisms are baked into the tokens
+themselves.
+
+Adoptinga“CompliancebyDesign”approach,T-REXensuresthataninvestorcannotbecomeaholderof
+anydigitalsecuritieswithoutfulfillingallcompliancerequirements.Furthermore,regulatorscanaffirm
+theissuer'scompliancebyauditingthesmartcontractsthatunderpintheentirelifecycleofthesecurity
+token. Thisinnovation offersasecure,transparent,andefficientenvironmentformanaging security
+tokenswhileenforcingon-chaincompliance,heraldinganewerainthefinancialsecuritiesmarket.
+
+ThemanagementofcomplianttransactionsthroughT-REXbackedpermissionedtokenswillbebasedon
+4 mainpillarscreatinga **decentralizedvalidator:**
+
+- ONCHAINID^2 ,ablockchainbased **identitymanagementsystem** ,allowingforthecreationofa
+    globallyaccessibleidentityforeverystakeholder.
+- A **setofvalidationcertificates** ,orverifiablecredentials,(technicallyspeaking,thesecertificates
+    aretheclaims,describedintheERC-735standardusedbyONCHAINID,thatwillbedescribed
+    furtherinthedocument.Forabetterunderstanding,wewillnametheseascertificatesinthis
+    introductorysectionasithasmoresemanticsense.)emittedbytrustedthirdpartiesandsigned
+    on-chain,eachofthemlinkedtoasingleONCHAINID.
+- An **EligibilityVerificationSystem(EVS)** whoseroleistoactasafilterofallthetransactionsof
+    tokenizedsecuritiesandwillcheckthevalidationcertificatesofthestakeholders.Essentially,the
+    EVS willcheck thatthe receiverhastherightstoreceivethe tokensfollowingthe specific
+    offeringrulesandissuerrequirements,forinvestors,applicableforthisspecificasset.TheEVS
+    willblockthetransactionifthereceivermissesamandatorycertificateandwillnotifythemabout
+    thereasonforthefailure.TheonchainvalidatorisimplementedontheIdentityRegistrysmart
+    contractthroughthe“isVerified”function.
+- A set of **Compliancerules** (i.e. offering rules) ensuring that the rules of the offeringare
+    respected,e.g.themaximumofinvestorspercountryofdistribution,themaximumoftokensheld
+    byasingleinvestor,etc.These rulesarenotonlylinkedtotheidentityofthereceiverofa
+    transactionbutalsototheglobaldistributionoftokensatacertaintime.TheCompliancerulesare
+    implementedontheModularCompliancesmartcontractthroughthe“canTransfer”function.
+
+These 4 keyelementsallowissuerstousea **decentralizedValidatortocontroltransfersandenforce
+complianceontheholdersofthesecuritytoken** .TheValidatorincludesrulesforthewholeoffering
+(e.g.managingthemaxnumberofholdersallowedinaspecificmarket,whensuchrulesapply),andrules
+
+(^2) https://ONCHAINID.com/
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+for eachinvestor (e.g.KYCorissuer-defined eligibilitycriteria)thankstothe identitymanagement
+system.
+
+## Constraintsfortokenizedsecurities
+
+Whiletherulesgoverningutilitytokensandtheirissuanceremainrelativelyundefinedorvagueinmost
+jurisdictions,SecurityTokenOfferings(STOs)representadifferentparadigm.STOsutilizeblockchain
+technologyasaregistry,proofofownership,andtransferinfrastructureforsecurities,whichareregulated
+instruments inevery country.Consequently, STOsmust complywiththe relevantregulationsinthe
+countrieswherethesecuritytokensareissuedanddistributed.
+
+```
+UtilityToken SecurityToken
+```
+```
+Purpose Usage Investment
+```
+```
+Regulation Non-existingorvagueinmost
+cases
+```
+```
+Stringentasexistingsecuritieslaws
+shouldbetakenasreference
+```
+```
+Lifecycle Simple Ascomplexasasecurity
+```
+```
+SecondaryMarket Nearlynoconstraints Ascomplexasasecurity
+Figure 1 :comparisonbetweenutilityandsecuritytoken
+```
+AkeydistinctionbetweenInitialCoinOfferings(ICOs)andSTOsresidesinthetokenlifecycle.ICOs,
+dealingwithutilitytokens,yieldtokenswitharelativelystraightforwardlifecycle:oncedistributedacross
+adecentralizednetwork,theirgovernanceprimarilystemsfromtheirtokeneconomics.However,for
+securitytokens,thelandscapeisdistinct.Theissuer,oritsappointedagent,generallyremainsliablefor
+enforcingcontrolspost-issuanceandthroughouttheentirelifespanofthesecuritytoken.Additionally,the
+issuermayneedtoexecutecorporateactions(likedividend/interestpayments)orcorporateevents(such
+as calling foran AGM/EGM), necessitatingongoinginteractionwith(andsomecontrolover) their
+investors.
+
+Twomaintypesofcontrolrequirementsareassociatedwiththeissuance,holding,andtransferofsecurity
+tokens:
+
+- **General RegulatoryControls:** These areregulationsapplicabletothesecurityinquestion,
+    independentof the token itself.For instance,obligationsrelatedtoAnti-Money Laundering
+    (AML)andKnowYour Customer(KYC)protocols,suchasinvestor identification,proofof
+    identityverification,andblacklistchecks,fallunderthiscategory.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+- **SpecificSecurityControls:** Certaincontrols mightbe tiedspecificallytothesecuritybeing
+    issued.Thesecouldincluderestrictionsrelatedtotheinvestor'stype,location,orinvestmentlimit
+    withinaspecificperiod.Suchcontrolsmayarisefromtheregulatoryenvironmenttheissuer
+    operateswithinorbelinkedtoeligibilitycriteriadefinedbytheissuerforcommercialreasons
+    (e.g.,limitingaccesstoaspecificshareclasswithdistinctfeecharacteristicstoinvestorsfroma
+    particularcountry).
+
+Tomeetthesediversecontrolrequirements,ahighlevelofreusabilityandflexibilityiscrucialintoken
+design.ThisinspiredustodeveloptheERC3643"T-REX"standard.TheT-REXstandardprovidesasuite
+ofgenerictoolsthataidtokenissuersinimplementingandmanagingnecessarycontrolsandpermissions
+for security tokens. This is achieved through a flexible decentralized validation system (EVS +
+Compliancecontract),enablingrelevantpartiestoestablishnecessaryrulesforapprovingtheholdingand
+transferringoftheirtokens.
+
+## DecentralizedValidationSystem
+
+### Overview
+
+TransfersofERC-20tokenstypicallyproceedinaspecificmanneronanyEthereumVirtualMachine
+(EVM)blockchain,adheringtothestandardERC-20implementation:
+
+```
+Figure 2 :illustrationofanERC-20transaction
+```
+Transactionsoccurdirectlybetweentwopeerswithoutrestrictionsorcontrols.Thetransactionalfreedom
+is comprehensive and pseudonymous, with AML/KYC checks primarily conducted when
+cryptocurrencies convert into fiat currencies or vice versa. However, various methods allow
+circumventingthesechecks,suchasunregulatedexchangesordirectpeer-to-peerexchanges.
+
+In contrast,a transaction involving T-REX compliantERC-20 permissioned tokensfollowsamore
+controlledprocess:
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+```
+Figure 3 :illustrationofanERC3643“T-REX”permissionedtokentransaction
+```
+1. **TransactionInitiation:** Thetokenholderinitiatesthetransactionviathesecuritytokensmart
+    contract.ThisactiondiffersfromastandardERC-20token,asthesmartcontract'stransaction
+    functionhasbeenmodified.
+2. **Validator Engagement:** The smart contract's transfer function calls upon the validator
+    (comprising thecompliancecontract,identityregistry,identityregistrystorage, trustedclaim
+    issuerregistry,andtrustedclaimtopicsregistry)toinitiatechecksonthereceiver'sONCHAINID.
+3. **Compliance andEligibilityChecks:** Thevalidatorensuresthat thereceiver'sONCHAINID
+    holdsthenecessaryclaims,issuedbyatrustedthirdpartylistedinthetrustedissuersregistry.It
+    alsoverifiesthattheproposedtransfercomplieswiththerulessetforthinthecompliancesmart
+    contract.
+4. **EvaluationofTransfer:** Ifthereceiver'sONCHAINIDpossessestherequisiteclaims(personal
+    datavalidated bytrustedthirdparties suchasKYC,AML,sovereignidentity,etc.),andthe
+    transferdoesnotviolateanycompliancerules,the transferoftokensisallowedtoproceed.
+    However,iftheONCHAINIDlacksnecessaryclaims,orthetransferbreachesanycompliance
+    rule,thetransferisrejected.
+5. **TransferExecutionorRejection:** Ifthechecksaresuccessful,thetransferoftokensisexecuted.
+    Incaseofarejection,anerrormessageisgenerated,explainingthenecessarystepstoacquirethe
+    missingclaimsorthereasonforthetransfer'snon-compliance.
+
+ThisprocessembodiestheethosofT-REX:ensuringcompliantandsecuretransactionsforallparties
+involvedinthetokenexchange.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+### ERC3643Permissionedtokens
+
+Westronglybelievethatpermissionedtokens,suchasERC3643,arethemostsuitableforissuingsecurity
+tokens.Thereasonforthisliesintheinherentneedforcontrolledtransactionalfreedomwhendealing
+withsuchfinancialinstruments,asinvestorsmustmeetcertaineligibilitycriteria.Thesecriteriacanbe
+regulatoryinnatureorstipulatedbytheissuerthemselves.
+
+TheprimarytechnicaldistinctionbetweenstandardERC-20tokensandERC3643permissionedtokens
+liesintheconditional natureofthe transferfunctioninERC3643 tokens.Atransactioncanonlybe
+executedifadecentralizedvalidatorapprovesit,basedonthespecificgovernancecriteriadefinedforthe
+token.
+
+Despitethismodificationtothetransferfunction,it'simportanttonotethatERC3643tokensmaintainfull
+compatibilitywithallERC-20basedexchangesandtoolsduetotheirunderlyingstructure.Integration
+intoanexistingERC-20compatibleplatformrequiresaminormodification:processingpre-checksbefore
+anytransfertoverifythetransaction'scompliancestatuswiththedecentralizedvalidator.Ifatransaction
+failstomeet compliance,the platformshouldprovideclearfeedbackonwhyit'snon-compliantand,
+wherepossible,guidanceonachievingcompliance.However,incertaincases,compliancemaynotbe
+achievable,forexample,whenattemptingatransfertoaresidentofacountrylistedonthe T-REX
+complianceblacklist.
+
+Intherealmof"securitytokenprotocols",mostsolutionspromotedsofarareindeedpermissionedtokens.
+Theyfeatureamodifiedtransferfunctionthatrequiresapprovalfromanexternalvalidatorserviceto
+controltokentransfers.T-REXgoesastepfurtherwithitsimplementation,incorporatingafullyon-chain
+identitymanagementsystem.Thisallowsissuerstohavedirectcontroloverthetransferofownership,
+enhancingthesecurityandcomplianceofthesystem.
+
+### Onchainidentitiesmanagement
+
+Withsecuritytokenssubjecttorigorousgovernance, adheringtoallrelevantregulations,particularly
+KnowYourCustomer(KYC)rules,isparamount.Assuch,wepositthateffectiveidentitymanagementis
+crucialtoensuringthiscomplianceontheblockchain.
+
+Giventhatsecuritytokenownershipisrecordedontheblockchain,it'sessentialtotracktokenownership
+andinhibitillicittransactionsdirectlyon-chain.Tothisend,weproposelinkingwalletaddressesto
+identities via an ONCHAINID contract onthe blockchain itself.However,tomaintainprivacyand
+complywithpersonaldataregulations,wesuggeststoringonlyvalidationcertificates(claims)issuedby
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+trustedthirdparties(KYCproviders,governmententities,lawyers,etc.)on-chain,ratherthanpersonal
+data. These trusted parties validate the data off-chain, and their certificates are utilized by the
+decentralizedvalidatortodeterminewhetherpartiescanholdortransferaspecificsecuritytoken.
+
+Connectinganinvestor'swallettoanONCHAINIDcanbringsubstantialbenefitstostakeholdersinthe
+burgeoningsecuritytokensmarket.Forinstance,shouldaninvestorloseaccesstotheirwallet,atoken
+issuercanusethelinkedONCHAINIDtorecovertheinvestor'stokens.Thisprocessinvolvesverifying
+the investor's personal data providedduring recoveryagainstthe off-chaindataassociatedwiththe
+ONCHAINIDcontracttiedtothelostwallet.Oncetheinvestor'sidentityisconfirmed,theissuer'sagent
+caninitiatetherecoveryfunction.Thisactionforcesatransferoftokensfromthelostwallettoanewly
+providedwallet,whilealsoupdatingtheidentityregistryandtheONCHAINIDcontract.
+
+Furthermore,ONCHAINIDsandthestoredcertificatescanbereusedforpassingKYCforothersecurity
+tokensoreveninscenariosbeyondinvestment(e.g.,accountopeningatanexchange,identificationwith
+compatible web services). In the realmof the Internet of Value, ONCHAINIDscould become as
+ubiquitousasGoogleandFacebookaccountsintheInternetofInformation,withtheaddedbenefitof
+beinggenuinelyownedandcontrolledbytheirusers.
+
+## T-REXinfrastructure
+
+### Overview
+
+T-REXaimstodeliveracomprehensivetoolsetforissuing,managing,andtransferringsecuritytokenson
+EVMblockchains,leveragingthepoweroftheERC3643permissionedtokenstandard.Thesubsequent
+sectionswill delveintoT-REX'stechnicalintricacies,explainingthefunctionsandcapabilitiesofthe
+varioussmart contractsintegraltoitsoperation.Furthermore,T-REXisdesignedwithextensibilityin
+mind,allowingforeasyintegrationofadditionalsmartcontractstomanagecorporateactions,taxes,and
+otherrelatedaspects.
+
+### Basedonstandards
+
+#### CompatibilitywithTokenstandards
+
+###### ERC-
+
+ERC-20tokens^3 arerecognizedasanindustrystandard,embracedbyallplayersintheblockchainsector.
+Thesetokensarefungible,oftennon-permissioned,andfacilitateeffortlesspeer-to-peertransfersonEVM
+blockchains.
+
+(^3) https://github.com/OpenZeppelin/openzeppelin-solidity/tree/master/contracts/token/ERC
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+```
+TheERC-20smartcontractoutlinesandimplementsthefundamentalattributesofthetoken,includingits
+name,symbol,totalsupply,andthenumberofdecimalsfordisplaypurposes.Essentially,theERC-
+smart contract equips the token with all the requisite functionalities to meet the standards of a
+conventionaltoken.
+```
+#### IdentitystandardsontheBlockchain
+
+IncorporatingrobustKYCandAMLproceduresisnon-negotiableforanyprojectseekingtoadhereto
+stringentgovernancestandardsandregulatorycompliance.ThisisparticularlyrelevantforSecurityToken
+Offerings(STOs),whicharemandatedbyregulationstoenforcestrictKYCandAMLprotocols.We
+believethatthemosteffectivewaytoimplementthesecheckswithinablockchaininfrastructureinvolves
+linkingthemtoauniversallyacceptedidentitymodel.
+
+Tothisend,wehaveadoptedONCHAINID,whichisbuiltontheERC-734^4 andERC-735^5 standards.
+Thesestandardsprovideawidelyacceptedmodelforcreating,maintaining,andpopulatingidentitieson
+the blockchain.Byleveragingthesestandards,we'vebuiltfunctionalitiesintooursmartcontractsthat
+permitinteractionsonlyfromwell-identified,reputableentities,betheyindividualsororganizations.The
+claimsattachedtoanidentitycontractfosteraweboftrustamongtokenissuers,third-partyclaimissuers,
+andtheidentitycontractholder,therebystreamliningidentitymanagement.
+
+ToaddaclaimtotheirONCHAINID,anidentityholdermustfirstrequestitfromarelevanttrustedthird
+party(atrustedclaim issuerforthespecificclaimtopic,aslistedinthetrustedissuersregistrysmart
+contract). Upon verifying the requestor's eligibility forthe claim, the claimissuersignsamessage
+containing:a)therequestor'sONCHAINIDaddress,b)theclaimtopic,c)optionaldata(e.g.,hashesto
+off-chaindatareferencesstoredbytrustedclaimissuers),andd)avalidsignatureoftheclaiminformation
+byakeylistedontheClaimIssuersmartcontract.Theidentityowner(theclaimholder)thenstoresthis
+claimintheiridentitycontract.Alternatively,theclaimissuercanaddtheclaimthemselves,providedthe
+identityownerhasgivenapproval.
+
+IntheT-REXframework,it'sthissynergyofidentitiesandclaimsthatenableson-chainvalidationand
+verifiesaninvestor'seligibilitytoholdaspecificsecuritytoken.Eachtimeaninvestorisslatedtoreceive
+apositioninaspecificsecuritytoken,T-REXverifieswhethertheirONCHAINIDcontainsthenecessary
+claim(s)toholdthattoken.
+
+(^5) https://github.com/ethereum/EIPs/issues/
+(^4) https://github.com/ethereum/EIPs/issues/
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+#### Proxystandards
+
+###### ERC-
+
+```
+ERC-1822^6 outlinesauniversalstandardforproxycontractscompatiblewithallothercontracts,thereby
+preventinganyincompatibilitybetweentheproxyandbusiness-logiccontracts. Thiscompatibilityis
+achievedbystoringtheLogicContract’saddressinauniquestoragelocationwithintheproxycontract.A
+compatibilitycheckensuressuccessfulupgrades,whichcanbeperformedunlimitedtimesorasdictated
+bycustomlogic.Furthermore,thestandardoffersamethodtochoosefrommultipleconstructorswithout
+hinderingbytecodeverification.
+```
+```
+However,T-REX takes aslightly different approach tothe Universal UpgradeableProxy Standard
+(UUPS)proposedbyERC-1822.Insteadofdirectlystoringtheimplementationcontract'saddressinthe
+proxystorage,T-REXstoresthe addressofacontractknownastheImplementationAuthority.This
+contract is utilized for versioning in T-REX and contains the addresses of all T-REX contract
+implementations.
+```
+```
+TheadvantageofthismethodisthatitallowscentralizedmanagementoftheversioningforallT-REX
+tokensdeployedusingthesameImplementationAuthorityaddress.Thisapproach ispreferredwhen
+upgradingalltokenssimultaneously.Thetokenissuercanchangethe addressoftheImplementation
+Authoritycontract linked totheir tokens, enabling them tomanage it independently or totransfer
+versioningmanagementtoanyothertrustedthirdparty.Bydefault,theImplementationAuthorityaddress
+issetbytheT-REXfactorycontractduringtokendeployment.
+```
+(^6) https://eips.ethereum.org/EIPS/eip-
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+### T-REXComponents(Smartcontractslibrary)
+
+BelowistheillustrationofT-REXcomponentswithglobalinteractions:
+
+```
+Figure 4 :illustrationofT-REXcomponentswithglobalinteractions
+```
+#### ONCHAINID
+
+AnONCHAINIDcontractisasmartcontractdeployedbyausertointeractwiththesecuritytoken,orfor
+anyotherapplicationwhereanonchainidentitymayberelevant.BasedontheERC-734andERC-
+standards,thiscontractstoreskeysandclaimsrelatedtoaspecificidentity,andencompassesallessential
+functionsformanagingtheseelements.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+TheONCHAINIDcontractisnottiedtoaspecifictoken,meaningeachuserneedstodeployitonlyonce.
+Afterward,itcanbeusedinanycontextwhereanonchainidentitymaybebeneficial.Acomprehensive
+descriptionofthefunctionsisavailableintheONCHAINIDdocumentation^7.
+
+Moreover,anONCHAINIDcontractisalsodeployedandassociatedwiththetokensmartcontractto
+representtheidentityofthefinancialassetitself.Theclaimsprovideinformationabouttheassetandall
+pertinentcorporateactionsanddetailsregardingthesecurity.Essentially,itservesasanonchain"golden
+copy"oftheasset,andcanbeaugmentedwithanyrelevantclaimthroughoutthetoken'slifecycle.
+
+#### IdentityRegistry
+
+TheIdentityRegistrysmartcontractservesastheexecutionhubfortheEligibilityVerificationSystem
+(EVS).ItestablishesconnectionswiththeTrustedIssuersRegistryandClaimTopicsRegistrytostipulate
+identity requirements and executes the "isVerified" function. This function compares the EVS
+requirementswiththeidentitiesofinvestorstoascertaintheireligibilitystatus.
+
+TheIdentityRegistrycontractislinkedtotheIdentityRegistryStoragecontract,whichhousesadynamic
+"whitelist"ofidentities.Utilizingthe IdentityRegistryStorage,theIdentityRegistrycanretrievethe
+associationbetweenawalletaddress,anONCHAINID,andacountrycodethatdenotestheinvestor's
+countryofresidence.ThiscountrycodeissetincompliancewiththeISO-3166standard^8.
+
+ThemanagementoftheIdentityRegistrylieswiththeissuer'sagent(s),meaningonlytheissuer'sagent(s)
+canexecutefunctionstoaddorremoveidentitiesfromtheIdentityRegistryStorage.It'sworthnotingthat
+theagentroleontheIdentityRegistryisassignedbytheissuer,whocandesignatethemselvesasthe
+agentiftheyprefertomaintaincompletecontrol.
+
+Each securitytoken hasaspecificIdentity Registry,aseachoneisassociated withaClaimTopics
+RegistryandaTrustedIssuersRegistrysmartcontracts.Thesecontractsdictatetheeligibilityrulesofthe
+tokenandareuniquetoatoken.AcomprehensivedescriptionofthefunctionsisavailableintheT-REX
+contractsdocumentation^9.
+
+#### IdentityRegistryStorage
+
+TheIdentityRegistryStoragecontractfunctionsasarepositoryforamappingtable,associatingwallet
+addresses withthe corresponding ONCHAINID addresses of investors.Thiscorrelationenablesthe
+IdentityRegistrytoextracttheONCHAINIDlinkedtoaspecificwallet,therebyretrievingtheclaims
+
+(^9) https://docs.tokeny.com/docs/identity-registry
+(^8) https://www.iso.org/iso-3166-country-codes.html
+(^7) https://docs.onchainid.com/
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+associatedwiththatparticularONCHAINIDaddress.Therosterofwalletsandidentitiescontainedinthis
+mappingencompassesallindividualswhosedatatheissuerpossessesandmightneedtoutilize.
+
+Atitsmostbasiclevel,thislistshouldincorporateinvestorswhohaveundergonethenecessaryKnow
+YourCustomer(KYC)andeligibilityevaluations,andareconsequentlyauthorizedtoholdtheissuer's
+securitytokens.Moreover,itcanalsoincludepotentialfutureinvestors.
+
+TheIdentityRegistry Storagecanbe tiedtooneormultipleIdentity Registrycontracts.Itsprimary
+objectiveistosegregatetheIdentityRegistry'sfunctionsandspecifications(whichdetermineeligibility
+rules specific toa token)fromits storage.Thisarrangementpermitsthemaintenanceofaseparate
+EligibilityVerificationSystem (EVS)foreachtokenwhile sharingthelistofinvestorsvettedbythe
+isVerified()function,implementedintheIdentityRegistries.Thisfunctioncheckstheeligibilityofthe
+receiverinatransfertransaction.Athoroughdescriptionofthefunctionsis availableintheT-REX
+contractsdocumentation^10.
+
+#### TrustedIssuersRegistry
+
+The Trusted Issuers Registry smart contract serves as a storage system for contract addresses
+(ONCHAINIDs)ofalltrustedclaimissuersspecifictoagivensecuritytoken.Trustedclaimissuers,
+alongwiththeclaimtopicstheyareauthorizedfor,residewithintheTrustedIssuersRegistry,witheach
+issuerpossessingtheiruniquesetofresponsibilitiesconcerningtheclaimstheyarepermittedtoissue.
+
+Toqualifyforholdingthetoken,theONCHAINIDoftokenowners(theinvestors)mustpossessclaims
+endorsedbytheclaimissuershousedinthissmartcontract.Thetokenissuerretainstheownershipofthis
+contract,providingthemwiththeabilitytomanagethisregistryinaccordancewiththeirrequirements.A
+comprehensivedescriptionofthefunctionsisavailableintheT-REXcontractsdocumentation^11.
+
+#### ClaimTopicsRegistry
+
+TheClaimTopicsRegistrysmartcontracthousesalltheclaimtopicsnecessaryforholdingthesecurity
+token.TheONCHAINIDoftokenowners(theinvestors)mustpossessclaimsofthetopicsstoredwithin
+thissmartcontract,whichmustbeissuedbythecorrespondingtrustedissuersascatalogedintheTrusted
+IssuersRegistry.
+
+Ownershipofthiscontractisvestedinthetokenissuer,providingthemwiththeautonomytomanagethis
+registryinlinewiththeirspecificneeds.Anexhaustiveexplanationofthefunctionsismadeavailablein
+theT-REXcontractsdocumentation^12.
+
+(^12) https://docs.tokeny.com/docs/claim-topics-registry
+(^11) https://docs.tokeny.com/docs/trusted-issuers-registry
+(^10) https://docs.tokeny.com/docs/identity-registry-storage
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+#### PermissionedToken
+
+T-REXsecuritytokensarebuiltonthefundamentalstructureoftheestablishedERC-20standard,butare
+enrichedwithadditionalfunctionstoensurefullregulatorycomplianceinsecuritytokentransactions.The
+transferand transferFrom functions are designed conditionally,executingatransfersolelyuponthe
+approvalofthedecentralizedvalidator(EVS+Compliance).Itmeansthattransferscanonlybetriggered
+whenbothinvestorrules(viaEVS)andofferingoradditionalrules(viaCompliance)aremet.
+
+Thisensuresthatthepermissionedtokenscanonlybetransferredtoverifiedparties,therebypreventing
+thetokensfromlandinginthewallets orONCHAINIDsofineligibleorunauthorizedinvestors.The
+T-REXstandardalsofeaturesarobustmechanismfortherecoveryofsecuritytokens,shouldaninvestor
+loseaccess to theirwallet's privatekey.Ahistoricalrecordofallrecoveredtokensismeticulously
+maintainedontheblockchainforthesakeoftransparency.
+
+Beyondthesefeatures,T-REXtokensimplementaplethoraofadditionalfunctions.Theseempowerthe
+tokenownerortheirdesignatedagent(s)withthecapabilitytomanageaspectssuchassupply,transfer
+rules,lockups,andanyotherfacetsintegraltomanagingasecurityattheirdiscretion.Foradetailed
+explanationofthesefunctions,pleaserefertotheT-REXcontractsdocumentation.^13.
+
+#### ModularCompliance
+
+TheCompliancesmartcontractisadynamictoolusedtoestablishtherulesofthetokenoffering.These
+rules,onceset,aremeticulouslyadheredtothroughouttheentirelifecycleofthetoken.Forinstance,the
+compliancecontractcandefinethemaximumnumberofinvestorspercountry,themaximumquantityof
+tokensperinvestor,andthecountrieswherethetokencancirculate.Thelatterisachievedbyusingthe
+countrycodecorrespondingtoeachinvestorintheIdentityRegistry.
+
+Designedwithamodularapproach,thecompliancesmartcontractgrantsTokenIssuerstheflexibilityto
+addorremovecompliancemodules.Eachofthesemodulescorrespondstoadistinctandindependent
+compliancerule. Thisflexibility enablesthe issuertoshapecompliancerulesbasedonthespecific
+requirementsofthetokentransfers.
+
+ThecompliancecontractisactivatedateverytransactionbytheToken.Itthenevaluateswhetherthe
+transactionisincompliancewiththerulesoftheoffering.ItreturnsaTRUEifthetransactionadheresto
+therules andaFALSEifitdoesnot.Foranin-depthdescriptionofthefunctions,pleaserefertothe
+T-REXcontractsdocumentation^14.
+
+(^14) https://docs.tokeny.com/docs/compliance
+(^13) https://docs.tokeny.com/docs/token-smart-contract
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+#### ImplementationAuthority
+
+TheImplementationAuthoritycontract,aspreviouslydiscussedintheproxysection,isapivotalcontract
+thatoverseestheversioningofT-REXcontractsutilizedbyproxies.Itoperatesintwodistinctcapacities:
+
+- Main ImplementationAuthority Contract:This contract isutilizedbythe T-REXfactoryto
+    deploy allT-REX tokens. The owner of thiscontract can add newversionsofthe T-REX
+    contractsanddecidetoupgradeallproxieslinkedtotheimplementationauthoritytoadifferent
+    version. Furthermore,it enables token ownerstodeployauxiliaryImplementationAuthority
+    contractsandmodifythecontracttheirproxiesuseforversioning.
+- AuxiliaryImplementationAuthorityContracts:Thesearedeployedwhenatokenissuerwishesto
+    change the referenceImplementation Authoritycontract for their proxies.Unlike the main
+    contract,auxiliarycontractscannotaddnewversions;theycanonlyfetchversionsfromthemain
+    contract,whichservesasaconstantreference.However,theycanopttorunadifferentversionat
+    any given timecompared tothe maincontract. Theownersofauxiliary contractshavethe
+    flexibilitytoreverttothemaincontractwhenevernecessary.
+
+Foracomprehensiveunderstandingofthefunctions,pleaserefertotheT-REXcontractsdocumentation^15.
+
+#### Factory
+
+TheT-REXFactorySmartContractembodiesarobustutility,enablingthesimultaneousdeploymentand
+configurationofallcontractswithintheT-REXsuiteinasingleblockchaintransaction.Thistransactionis
+characterized by its flexibility, accommodating numerous parameters that align with the unique
+requirementsofthetokenissuer.
+
+TheT-REXFactoryreferencesthemainImplementationAuthoritycontract,aspreviouslydiscussed.The
+owneroftheT-REXfactoryretainstheprivilegetoupdatethisreferencepointtoadifferentcontractas
+needed.
+
+Allcontractsdeployedbythefactoryareintheformofproxies,pointingtothemainImplementation
+Authority.TheseproxiesaredeployedutilizingtheCREATE2opcode.Thisallowsforthedeploymentof
+atokenatthesamesmartcontractaddressacrossmultipleEVMblockchains,providedthefactoryitselfis
+deployedatanidenticalsmartcontractaddressonthedifferentblockchains.
+
+Topreventmisuse,theT-REXdeploymentfunctionissafeguardedbyan“onlyOwner”modifieratthe
+contractlevel. Thisiscrucialtoavoidscenarioswheresomeonecoulddeployatokenwiththesame
+
+(^15) https://docs.tokeny.com/docs/implementation-authority
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+address ona differentblockchain without being thesameownerincontrolacross theblockchains,
+potentiallyleadingtoscamsandconfusion.
+
+Theowner,whohastheabilitytocalltheT-REXdeploymentfunction,caneitherbeawallet(thoughnot
+recommended)oranexternalsmartcontract.Thelattermanagesdeploymentrolesandensuresthesame
+tokenaddresscannotbedeployedbydifferentusersondifferentblockchains.Thiscanbeachievedby
+utilizingoracles or simply incorporating the T-REX owner’s walletaspartofthe saltusedbythe
+CREATE2opcodetogeneratedeterministicaddresses.
+
+Foranexhaustiveunderstandingofthefunctions,pleaserefertotheT-REXcontractsdocumentation^16.
+
+#### Additionalsmartcontracts
+
+InadditiontothecoreT-REXsuite,numeroussupplementarysmartcontractscanbeincorporatedto
+enhancethefunctionalityofsecuritytokensandcatertothespecificrequirementsofissuersandinvestors.
+Byincorporatingthesefeatures,theT-REXecosystemisabletoseamlesslyintegratetraditionalsecurities
+marketfunctionswiththeinherentbenefitsofblockchaintechnology.
+
+**- Investor Rights and Opportunities:** Investor rights, such as voting, dividends, and
+    announcements,canbeeasilyimplementedbytheissuerortokenizationplatform.Thisallowsfor
+    thecreationofamorecomprehensiveandadaptablesecuritytokenecosystem.Otherpotential
+    investorrightsthatcouldbeintegratedintotheprotocolinclude:
+       - Participationincorporategovernancedecisions
+       - Real-timeaccesstocompanyfinancialinformation
+       - Transparentcommunicationchannelsbetweenissuersandinvestors
+**- HarnessingthePowerofBlockchain:** Tokenizedsecuritiescanleveragetheuniquecapabilities
+    ofblockchaintechnologytoimprovemarketefficiencyanduserexperience.Byimplementing
+    additionalsmartcontracts,theT-REXprotocolcanoffer:
+       - Enhancedtransparencyforallmarketparticipants
+       - Eliminationofmulti-stagereconciliations
+       - 24/7processingandglobalreach
+       - Improvedsecurityandimmutabilityofrecords
+**- TaxComplianceandAutomation:** TheT-REXprotocolcanalsoincorporatesmartcontracts
+    that address tax compliance, automating the calculation and distributionof taxeson token
+    transactions.Thisfeaturewouldgreatlystreamlinetheprocessandensureregulatorycompliance
+    forbothissuersandinvestors.
+
+Insummary,theT-REXprotocolcanbeexpandedtoincludeawidearrayofadditionalsmartcontracts,
+enrichinginvestorrights,andharnessingthefullpotentialofblockchaintechnology.Bydoingso,itsets
+
+(^16) https://docs.tokeny.com/docs/factory
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+thestageforanewerainthesecuritiesmarket,characterizedbyunparalleledefficiency,transparency,and
+globalaccessibility.
+
+### Stakeholders
+
+#### Overview
+
+```
+Figure 5 :Stakeholdersoftheecosystemandtheirinteractions
+```
+#### Issuer
+
+AstheprimarystakeholderintheT-REXprotocol,theissuer–theentitydeployingthesecuritytoken–
+assumesavitalandmultifacetedrole.Taskedwithoverseeingandmanagingthecomprehensivesuiteof
+smartcontracts,theissuer'sresponsibilitiesextendfarbeyondtheinitialtokendeployment.
+
+- **DeterminingClaimTopicsandTrustedIssuers:** Theissuer'sfirstresponsibilityistoestablish
+    theclaimtopicsrequiredbytheirinvestorsandidentifythetrustedclaimissuerswhocanverify
+    thoseclaims.Thesedeterminationsareinfluencedbyseveralfactorsincludingthejurisdictionof
+    issuance,theintendeddistributioncountries,andtheuniqueattributesofthesecuritytokenitself.
+- **EngagingwithIssuance Platforms:** Issuanceplatformscanprovideinvaluableassistanceto
+    issuers,helpingthemdeployandmanagethenecessarysmartcontractsthatunderpintheirtoken.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+```
+Additionally,theseplatformscanfacilitateinvestorengagement,assistingthemincreatingtheir
+ONCHAINIDorconnectingwithanexistingONCHAINID,asrequired.
+```
+- **Administering theSuiteofSmartContracts:** Upon thedeploymentofatoken,the issuer
+    assumesownershipofthesuiteofsmartcontractsattheblockchainlevel.Thisplacesthemina
+    pivotalrole,responsibleforadministering thetoken andaddingagents.Whiletheissuercan
+    executethesetasksindependently,theymayalsoutilizeinterfacesprovidedbyatokenization
+    platformforstreamlinedmanagement.
+
+Insummary,theissuer'srolewithintheT-REXframeworkiscomprehensiveandmultifaceted,extending
+fromtheinitialdeterminationofclaimtopicsandtrustedissuerstotheongoingadministrationofthesuite
+ofsmartcontracts.Theirroleiscentraltothesuccessfuldeploymentandmanagementofsecuritytokens
+withintheT-REXecosystem.
+
+#### Investors
+
+InvestorsformthebackboneoftheT-REXecosystem,withtheiractionsandinteractionsunderpinning
+the operational integrity of the system. As participants, they maintain control over their unique
+ONCHAINID,managingaccesspermissionsforclaimissuersandcheckersasrequired.
+
+- **ControlOverONCHAINID:** Investors createandexercisecontrolovertheirONCHAINID.
+    Thisallowsthemtodictatethetermsofaccessforclaimissuersandcheckers,entitiesthatmay
+    requireaccesstoprivate,off-chaindatarelatedtoclaims.Thiscontrolensurestheinvestor's
+    privacyandsecurityintheirinteractionswithintheT-REXecosystem.
+- **DataProtectionandPrivacy:** TheT-REXprotocolisdesignedtosafeguardthesensitivedataof
+    investorsandallotherstakeholders.Directaccesstothisdataontheblockchainisnotpermitted.
+    Instead,onlyassessmentsfromtrustedclaimissuersarelinkedtoaninvestor'sidentitycontract.
+    TheseassessmentsareverifiedbytheIdentityRegistry,whichapprovesordeniestransactions
+    initiatedonthetokensmartcontract,incompliancewithdataprotectionlaws.
+- **SimplifyingIdentityVerifications:** ThroughtheirONCHAINID,investorshavethepotentialto
+    streamline their participation in multiple token issuances. If the claims stored on their
+    ONCHAINIDmeettheKYCandeligibilityrequirementsofsubsequenttokenissuers,investors
+    maynotneedtoundergoidentityverificationforeachissuance.Instead,theycanprovidedirect
+    accesstothenecessaryclaimchecks.Ifthesecuritytokenissuerrecognizestheclaimissuerasa
+    trustedentity(forinstance,acknowledgingthelegitimacyoftheEstoniandigitalidentity),the
+    validationprocessisfurthersimplified.
+
+Insummary,investorsplayacriticalroleintheT-REXecosystem,frommanagingtheirONCHAINIDto
+navigatingtheidentityverificationprocess.Theiractionsanddecisionsshapetheoperationaldynamicsof
+thesystemwhileensuringtheirdataremainsprotectedandprivacyintact.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+#### Claimissuers
+
+ClaimissuersoccupyapivotalrolewithintheT-REXecosystem,authorizedbytokenissuers(e.g.,a
+designatedthird-partyKYCplatformtaskedbytheissuertoconductKYCchecks)andregisteredinthe
+Trusted IssuersRegistry. As a Trusted ClaimIssuer, theyhavethe authoritytoaugmentaspecific
+investor'sONCHAINID.
+
+Claimissuerscanmaintainmultiplesignerkeys(atleastone)intheirownONCHAINID.Thismodel
+fosterstrueinteroperabilityamongmultipleKYC/AMLproviders.Byemployingastandardprotocolto
+verifyclaims,itinsulatesIssuersfromthespecificitiesofindividualAML/KYCproviders.TheClaim
+Issuers, therefore, serve as an essential link inthe T-REX ecosystem,facilitating the additionand
+verificationofclaimswhilepromotingaunifiedandinteroperableenvironment.
+
+#### Distributors,ExchangesandDeFi
+
+IntheT-REXecosystem,exchangesalsoneedtomanageidentitiesandholdclaimstoqualifyaseligible
+token holders and accept T-REX token deposits. The integration of identity management within
+exchangesisacriticalaspect thathingessignificantlyontheexchange'sinternaltransfermechanism.
+Dependingonthespecifictransfermechanisminplace,theintegrationmethodoftheidentityprotocol
+will vary. This foundational understanding will be further detailed and explored inthe following
+subsections:
+
+##### DirectP2PTrades
+
+In the T-REX ecosystem, individual investors have the capability todirectly tradetokens among
+themselves.However,thecompliantserviceofthetokenrestrictsanytransferoftokenstounauthorized
+addresses.Forasuccessfultransfer,severalconditionsmustbemet:
+
+1. Thebuyermusthaveavalididentityinaccordancewiththesecuritytokenstandards,andthis
+    identitymustberegisteredintheidentityregistry.
+2. Thebuyermustalsosatisfytheclaimrequirementsofthetoken.
+3. Thetokenshouldnotbewithinitslockupperiod.
+4. Lastly,the token transfersmust adhere to thecompliancerulessetforth inthe compliance
+    contract.
+
+TheT-REXrepositoryprovidesanimplementationofaDirectP2PBilateralTransactionManager,known
+astheDelivery-versus-Delivery(DVD)TransferManager.Thiscontractensuressecuremanagementof
+transfers, where a transfer can only proceed ifthe counter-transferis successful between eligible
+investors,followinganoff-chainagreementaboutthetransactiondetails.Thesequencediagrambelow
+illustratestheoperationofaDVDcontract,includingpotentialfeescollectionanddistribution.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+###### .
+
+```
+Figure 6 :sequencediagramofaDVDtransfer
+```
+ThestepsforexecutingaDVDtransferareasfollows:
+
+1. InvestorsAandBagreeonaDVDtransfer,withInvestorAneedingtoknowInvestorB'swallet
+    address.
+2. InvestorAauthorizestheDVDcontractforTokenA,thetokentheywillsendtoInvestorBin
+    exchangeforTokenB.ThegrantedallowancemustbeatleastequaltotheamountofTokenA
+    involvedintheDVDtransfer.
+3. Similarly,InvestorBauthorizesthe DVDcontractforTokenB,the tokentheywillsendto
+    InvestorAinexchangeforTokenA.Again,thegrantedallowancemustbeatleastequaltothe
+    amountofTokenBinvolvedintheDVDtransfer.
+4. InvestorAinitiatestheDVDtransferbycallingtherelevantfunctionwiththepreviouslyagreed
+    parameters.
+5. Investor B verifies the parameterssetbyInvestorAagainsttheirpreliminary agreement.If
+    everythingaligns,InvestorBtriggerstheDVDtransferonthetransferIDcreatedbyInvestorA
+    bycallingtherelevantfunction.
+6. TheDVDsmartcontractcompletesthetokendistributionaspertheDVDcontractparametersin
+    asingletransaction.Thisensuresthatifeitherinvestorfailstoprovidethepromisedtokens,the
+    entiretransactionisreversed,preventinganylossoftokens.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+##### DecentralizedExchangeswithoffchainorderbook
+
+Certain exchanges,such as those based on protocolslike IDEX^17 or dYdX^18 ,allow direct address
+managementtofacilitatedistributedtransfers.TheseDecentralizedSecurityTokenExchanges(STEs)can
+interactwiththeT-REXidentitymanagementandtransferprotocolbyadheringtothefollowingprocess:
+
+```
+Figure 7 :sequencediagramofaDistributedSecurityTokenExchangetransactionwithT-REXtokens
+```
+1. AtokenholderlogsintotheSTEandplacesasellorder.
+2. TheSTEverifiestheseller'sbalanceandallowancetoensuretheypossessenoughtokensto
+    fulfilltheorderandconfirmstheexchangehaspermissiontoaccessthetokensforsettlement.
+
+(^18) https://dydx.exchange/
+(^17) https://idex.io/
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+3. Iftheseller'sbalanceandallowancemeetthenecessarycriteria,theorderisaddedtotheSTE's
+    orderbook,andasuccessnotificationissenttotheorderissuer.Ifthebalanceorallowanceis
+    insufficient,theorderisrejected,andanerrormessageisreturnedtotheorderissuer.
+4. Aprospectivebuyerplacesabuyorderonthesametokenatapriceequaltoorhigherthanthe
+    existingsellorder.Thebuyermusthavesufficientbalanceandallowanceonthetokenusedfor
+    thepurchasetoaddtheordertotheorderbook.
+5. TheSTEchecksthebuyer'sidentitycontracttoconfirmiftheyholdthenecessaryclaimsto
+    receivethetokenbeingtraded.Italsoverifiesifthepotentialtransferalignswiththecompliance
+    rulesstipulatedinthecompliancecontract.Thiscompliancecheckisperformedusingthesame
+    methodandcodeusedtoverifycompliancebeforeexecutingastandardtransfer.
+6. Theidentityregistryandthecompliancemodulereturnthebuyer'sstatus.Ifthenecessaryclaims
+    arelacking,orifthepotentialtransferviolatesthecompliancerules,theorderiscancelled,andan
+    errornotificationdetailingtherequirementsforcomplianceissenttothebuyer.Dependingonthe
+    reasonforthefailure,thebuyermightbeabletorectifythesituation.
+7. Ifthebuyerhasthenecessaryclaimsandthecompliancerulesarenotviolated,thebuyorderis
+    added to the order book.The STEthen initiatesthe transactionsusingthe transferFrom()
+    function.ThisfunctionisinvokedontheTokencontractandchecksthereceiver'sclaims,similar
+    toastandardP2PT-REXtransaction.Ifallconditionsaremet(whichshouldbethecase,asthe
+    STEpre-checkedtheclaimsbeforeaddingtheorderstotheorderbook),thetransferisexecuted.
+    While the processmay varyslightly depending onthe STEprotocolused,thisdescription
+    representsthemosttypicalscenario.
+8. TheSTEmonitorstheblockchain,andoncethetransactionissuccessfullyincludedinablock,it
+    sendsasuccessmessagetothetransactioncounterparties.
+
+Through thisprocess, the protocolensures onlytrades validated by the decentralizedvalidatorare
+permittedonsuchexchanges.Italsodemonstrateshowtheseexchangescanexpandthesystem'sreachby
+interactingwithnon-compliantpeers.Thesepeersreceivecustomizederrormessageswithstep-by-step
+instructionsonhowtoachievecompliance.Thepurplesectioninthediagramrepresentstheon-chain
+processing,whiletherestoftheprocessishandledoff-chain.
+
+##### DecentralizedExchange-AutomatedMarketMakers
+
+AutomatedMarketMakers(AMMs)representthemostprevalenttypeofDecentralizedExchangesat
+present.AprominentexampleofthisstandardistheUniswapprotocol.Theseexchangesfacilitateinstant
+liquidity,enablingtokenholdersto"swap"theirtokensforothertokens.Thetransactionquantityand
+valuearedictatedbytheswapvolume,theswapratioversusthedesiredtokensintheavailableLiquidity
+Pools(LPs),andthetokenavailabilitywithintheseLPs.Asthequantityoftokenstobeswappedgrows
+relativetothesizeoftheLiquidityPool,theswapratebecomeslessfavorable.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+ForT-REXtokenstobeswappableonanAMM,theLiquidityPoolcontracts,throughwhichtheT-REX
+tokenstransitduringtheswapprocess,needtobeeligible(associatedwithaneligibleONCHAINID
+holdingtherequiredclaims)andcompliantwiththerulesdefinedintheCompliancecontract.Liquidity
+PooladdressesneedtobeaddedtotheIdentityRegistry Storage,givingtheToken Issuerandtheir
+agent(s)the authoritytoapproveorrejectanexchangepair.Onceapairreceivesapproval,Liquidity
+providerscanbegindepositingtokensintotheLPtostartearningtransactionfeesoneachswap.
+
+TheprocessforaninvestoraimingtobuySecurityTokenswouldunfoldasfollows:
+
+1. TheinvestornavigatestotheDEXplatformandconnectstheirwallet.
+2. Theinvestorchoosesthetwotokenstobeswapped.
+3. IfoneofthesetokensisanERC-3643token,theDEXinitiatesthenecessaryfunctionstoverifyif
+    theswapcanoccur on-chain(verifyingeligibilitywithan isVerified()functioncall,ensuring
+    compliancewithacanTransfer()functioncall,checkingthefreezingstatus,andconfirmingthe
+    tokenisnotpaused).
+4. Ifanyofthesechecksfail,theDEXshoulddisplaythereasonandguidetheuseronhowto
+    rectifytheissue(iffeasible).
+5. Ifallchecksaresuccessful,theDEXshouldpermittheusertosigntheswaptransactionand
+    broadcastittotheblockchain.
+6. Onceconfirmedon-chain,theswapproceedsandtokensaredistributedaccordingly.
+
+##### CentralizedExchange(CEX)-InvestorOwnedWallet
+
+Inthecontextofcentralizedexchangesthatutilizeonewalletperinvestor,withtheprivatekeysheldby
+theCEX,thedepositprocessrequiresaspecialapproach.WalletsmustbelinkedtotheONCHAINIDof
+the exchange,enablingthe taggingofwalletsasexchangewalletsonthecompliancecontract.This
+arrangementfacilitatesuser-specifictrackingofdepositsbyverifyingtheONCHAINIDofthedepositor
+duringatransferfromawallettiedtoaninvestorONCHAINIDtoaCEXONCHAINID.
+
+Forexample,thisprocedurecansetmonthlylimitsondepositsandwithdrawalsonCEXperinvestor.
+Priortothedeposittakingplace,theinvestor'sCEXwalletmustberegisteredintheToken'sIdentity
+RegistryandlinkedtotheONCHAINIDoftheCEXtofacilitatetransfers.
+
+Here'sthesequenceofeventsfordepositingtokenstoaCEX:
+
+1. AninvestorlinkstheirCEXwallettotheONCHAINIDoftheexchange.Thisstepiscrucialfor
+    ensuringthattheexchangecantrackthewalletaspartofitsoperationsandbeabletoenforceany
+    necessarycompliancerules.
+2. ThelinkedwalletisthenregisteredintheIdentityRegistryoftheTokenbyatokenagent.This
+    registrationensuresthatthewalletisrecognizedbythetoken'ssystemandcaninteractwithit.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+3. Oncethe registrationiscomplete,theinvestorcaninitiatethedeposit.Thesystemchecksthe
+    ONCHAINIDofthe depositortovalidatethe transferfromthe investor'swallettotheCEX
+    ONCHAINID.
+4. Dependingonthecompliancerulessetonthecontract,certainrestrictionsmaybeenforced.For
+    instance,monthlylimitsondepositsandwithdrawalsperinvestorcanbeimplemented.
+5. Thetransferoftokensisthencompleted,andtheinvestor'stokensaredepositedintotheCEX.
+
+However,it'simportanttonotethattheactivitieswithintheCEXcannotbetrackedandvalidatedbythe
+Eligibility Verification System (EVS) or by compliance measures. Therefore, the CEX has the
+responsibilitytoensurethecomplianceandeligibilityofinvestors.
+
+Inordertoprovideacompletecaptable,theCEXshouldalsosupplydataabouttokenholderstothe
+tokenissuer.Thisinformationexchangeiscrucialformaintainingtransparencyandensuringthatall
+partiesinvolvedhaveacomprehensiveunderstandingofthetokendistribution.
+Inthecontextofcentralizedexchangesthatutilizeonewalletperinvestor,withtheprivatekeysheldby
+theCEX,thedepositprocessrequiresaspecialapproach.WalletsmustbelinkedtotheONCHAINIDof
+the exchange,enablingthe taggingofwalletsasexchangewalletsonthecompliancecontract.This
+arrangementfacilitatesuser-specifictrackingofdepositsbyverifyingtheONCHAINIDofthedepositor
+duringatransferfromawallettiedtoaninvestorONCHAINIDtoaCEXONCHAINID.
+
+Forexample,thisprocedurecansetmonthlylimitsondepositsandwithdrawalsonCEXperinvestor.
+Priortothedeposittakingplace,theinvestor'sCEXwalletmustberegisteredintheToken'sIdentity
+RegistryandlinkedtotheONCHAINIDoftheCEXtofacilitatetransfers.
+
+Here'sthesequenceofeventsfordepositingtokenstoaCEX:
+
+6. AninvestorlinkstheirCEXwallettotheONCHAINIDoftheexchange.Thisstepiscrucialfor
+    ensuringthattheexchangecantrackthewalletaspartofitsoperationsandbeabletoenforceany
+    necessarycompliancerules.
+7. ThelinkedwalletisthenregisteredintheIdentityRegistryoftheTokenbyatokenagent.This
+    registrationensuresthatthewalletisrecognizedbythetoken'ssystemandcaninteractwithit.
+8. Oncethe registrationiscomplete,theinvestorcaninitiatethedeposit.Thesystemchecksthe
+    ONCHAINIDofthe depositortovalidatethe transferfromthe investor'swallettotheCEX
+    ONCHAINID.
+9. Dependingonthecompliancerulessetonthecontract,certainrestrictionsmaybeenforced.For
+    instance,monthlylimitsondepositsandwithdrawalsperinvestorcanbeimplemented.
+10.Thetransferoftokensisthencompleted,andtheinvestor'stokensaredepositedintotheCEX.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+However,it'simportanttonotethattheactivitieswithintheCEXcannotbetrackedandvalidatedbythe
+Eligibility Verification System (EVS) or by compliance measures. Therefore, the CEX has the
+responsibilitytoensurethecomplianceandeligibilityofinvestors.
+
+Inordertoprovideacompletecaptable,theCEXshouldalsosupplydataabouttokenholderstothe
+tokenissuer.Thisinformationexchangeiscrucialformaintainingtransparencyandensuringthatall
+partiesinvolvedhaveacomprehensiveunderstandingofthetokendistribution.
+
+##### CentralizedExchange-PooledWallets
+
+Unlikethecasewithinvestor-ownedwallets,somecentralizedexchangesoperateonamodelwhere
+investorsdeposittheirtokensintoafewpooledwalletsmanagedbytheexchange.Inthismodel,theCEX
+musthaveamechanismtoreconciledepositswiththecorrespondinguseraccounts,asthesenderaddress
+iskeytoassociatingdepositswiththecorrectusers.
+
+HereisthesequenceofeventsfordepositingtokenstoaCEXusingpooledwallets:
+
+1. AninvestorinitiatesadeposittooneofthepooledwalletsmanagedbytheCEX.Asthesewallets
+    arealready registeredintheToken'sIdentityRegistryandlinkedtotheONCHAINIDofthe
+    CEX,noadditionallinkageisnecessaryonthepartoftheinvestor.
+2. Thesystemchecksthesenderaddressofthedeposit.Thisstepiscritical,asthesenderaddressis
+    usedtoreconcilethedepositwiththecorrectuseraccountontheCEX.
+3. Aswiththeinvestor-ownedwalletmodel,compliancerulessetonthecontractcanenforcecertain
+    restrictions. For instance, monthly deposit and withdrawal limits per investor can be
+    implemented.
+4. Oncethesenderaddressisverifiedandanycompliancerulesaresatisfied,thetransferoftokens
+    iscompleted,andtheinvestor'stokensaredepositedintothepooledCEXwallet.
+
+Despitethedifferenceinwalletmanagement,thesamechallengeexistswithregardtothecaptable
+managementforthetokenissuer.Sincetheon-chaincaptableonlyrecognizesthepooledwalletsofthe
+CEX,theinternaldistributionoftokensamongindividualinvestorswithintheCEXremainsinvisible
+on-chain.Consequently,it'stheCEX'sresponsibilitytoensurethecomplianceandeligibilityofitsusers.
+
+Tomaintainacompleteandaccuratecaptable,theCEXmustsupplydataabouttokenownershipwithin
+theexchangetothetokenissuer.Thisexchangeofinformationisvitalformaintainingtransparencyand
+ensuringallpartiesinvolvedhaveacomprehensiveunderstandingofthetokendistribution.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+### T-REXprocesses
+
+The ERC-20 token standard, withitstransferandtransferFromfunctions,providesthefundamental
+capabilityfortoken holderstotransfertokenstoanotheraddress.Buildinguponthisfoundation,the
+T-REX standard introduces apermissioned token model on the EVM blockchains, allowing token
+transfers to take place only when approved by an on-chain Transfer Management Service. With
+appropriateconfigurations,T-REXfacilitatescomplianttransfers,whetherinSecurityTokenOfferings
+(STOs), secondary trades, on exchanges (with a preference for decentralization), or peer-to-peer
+transactions,anditdoessoacrossvariousjurisdictions.Essentially,T-REXextendsthefunctionalityof
+ERC-20tokenstosupportcompliantsecuritytokenissuance,management,andtransfers.
+
+T-REXmodifiesthestandardERC-20methods,transfer()andtransferFrom(),addinganextralayerof
+checkstodetermineifatransfershouldbeauthorized.Thisverificationprocessinvolvesareviewofthe
+ONCHAINIDcontractoftherecipient,ensuringthatitpossessesthenecessaryclaimstoreceiveorhold
+thesecuritytoken.Additionally,thesystemcallsuponthecompliancecontracttoverifythatthetransfer
+alignswiththeestablishedrulesforthetoken.
+
+WithintheT-REXecosystem,therearefourprimaryentities:
+
+1. **FactoryDeployer:** ThisisthepartyresponsiblefordeployingtheLibrarysmartcontractsandthe
+    OnchainT-REXFactorysmartcontract.
+2. **TokenDeployer:** Thisisthepartyresponsiblefordeployingthesecuritytoken'ssmartcontracts.
+3. **ABCCorporation:** Thisentityrepresentsanycompanyseekingtoissuesecuritytokens.
+4. **TrustedClaimIssuer:** Thispartyhandlestheissuanceofclaimstoidentitycontracts(e.g.,a
+    third-partyKYCprovider).TheTrustedClaimIssuerhasthetokenissuer'sconfidence,andall
+    tokenownersmustpossessclaimssignedbythisentity.
+5. **Investors:** Thesearetheownersofsecuritytokenswhoareauthorizedtotradetokensamongst
+    themselves.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+#### Securitytokendeployment-standaloneapproach,noproxy
+
+**Role:** TokenDeployer
+
+The deployment of a security token withinthe T-REX framework is a sequential process
+
+involvingseveralinterrelatedsmartcontracts.Eachcontractperformsadistinctrolewithinthe
+overallsystem.Foraclearunderstandingofthisprocess,wepresentthesequencediagramand
+
+the correspondingexplanations that detail thesteps involved in a standaloneapproach, i.e.
+withoutproxycontracts.
+
+```
+Figure 8 :sequencediagramofstandalonesecuritytokendeployment
+```
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+1. **TrustedIssuersRegistry,ClaimTopicsRegistryandIdentityRegistryStorageDeployment:**
+    TheTokenDeployercommencestheprocessbydeployingtheTrustedIssuersRegistrysmart
+    contract.Thiscontracthousestheaddressesofalltrustedclaimissuersassociatedwithaspecific
+    token.Atthesametime,theClaimTopicsRegistrycontractisdeployed.ItlinkstotheTrusted
+    IssuersRegistryandmaintainsalist ofalltrustedclaimtopicsrelatedtothesecuritytoken.
+    Additionally,theIdentityRegistryStoragecontractisdeployed.Thiscontractwilllaterbeusedto
+    storetherecordsoftheIdentityRegistry.
+2. **IdentityRegistryandComplianceSmartContractDeployment:** Next,theIdentityRegistry
+    contractisdeployed,utilizingtheaddressoftheIdentityRegistryStoragefromthepreviousstep
+    aspartofits constructorarguments. Thiscontractholdstheidentitycontractaddressesofall
+    eligibleusersauthorizedtoholdthetoken.Itisresponsibleforclaimverificationandinteracts
+    withboththeTrustedIssuersRegistryandClaimTopicsRegistrycontracts.Simultaneously,the
+    Compliancesmartcontractisdeployed.Thiscontractindependentlyoperatestocheckwhethera
+    transferisincompliancewiththeestablishedrulesforthetoken.
+3. **IdentityRegistryStorageBinding:** OncetheIdentityRegistryissuccessfullydeployed,itis
+    boundwiththepreviouslydeployedIdentityRegistryStoragecontract.Thisbindingensuresthat
+    allidentityrecordsareappropriatelystoredandmanaged.
+4. **SecurityTokenDeployment:** The finalstepinvolves thedeploymentofthe SecurityToken
+    contract. Thiscontract interacts with the Identity Registry tocheckthe eligibilitystatusof
+    investors,enablingtokenholdingandtransactions.TheToken'sconstructorfunctionrequiresthe
+    addressesofboththeIdentityRegistryandtheCompliancesmartcontracts,necessitatingtheir
+    deploymentbeforethetokencontract.
+
+Uponthe completionofthesesteps,thenewlydeployedtokenisreadyforinteractionwithvalidated
+investors. This sequence guarantees a secure, organized, and compliant setup for the issuance,
+management,andtransferofsecuritytokenswithintheT-REXecosystem.
+
+#### T-REXFactorydeployment
+
+**Role:** FactoryDeployer
+
+The deployment of the T-REX Factory is a pivotal process within the T-REX protocol,
+demanding precise execution of each step to establish an efficient system for issuing and
+
+managingsecuritytokensontheblockchain.TheFactoryDeployer,theroleleadingthisprocess,
+carriesout anarrayof operations,rangingfromdeployingall necessarysmartcontractsthat
+
+constitute the T-REX suite to setting up the Implementation Authority, ensuring robust
+managementoftheversionsofsmartcontractsusedbyproxies.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+Inthis process,wedelveintothestepsundertakenbytheFactoryDeployerindeployingthe
+T-REXFactoryalongwithitsassociatedlibrarycontracts.
+
+ThesestepsareintegralfortheproperfunctioningoftheT-REXsuite:
+
+```
+Figure 9 :sequencediagramofT-REXFactorydeployment
+```
+1. **Library Contracts Deployment:** Kick-starting the process, the Factory Deployer
+    deploysalltheintegralsmartcontractsthatconstitutetheT-REXsuite.Thisincludesthe
+    Trusted Identity Registry, Claim Topics Registry, Identity Registry, IdentityRegistry
+    Storage,ModularCompliance,andTokencontracts.
+2. **ImplementationAuthorityDeployment:** Upnext,theFactoryDeployerestablishesthe
+    ImplementationAuthoritycontract,a crucialcomponentthatmanages theversionsof
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+```
+smartcontractsutilizedbytheproxies.Upondeployment,theFactoryDeployerbecomes
+thecontractOwnerandcanexclusivelycallfunctionsscopedfortheowner.Thecontract
+constructor requires theaddresses of factories (whichareyetto bedeployed)and a
+booleanvalueindicatingwhetherthecontractisthereferencecontract(theoneusedby
+theT-REXFactory).AsitistheImplementationAuthorityfortheT-REXFactory,the
+booleanvalueshouldbesetastrue.Thenot-yet-deployedfactoriescanbesetasanull
+addressfornow,tobeupdatedlaterintheprocess.
+```
+3. **SettingUptheImplementationAuthority:** Inthisstep,theFactoryDeployerinvokes
+    thefunctionaddAndUseVersion()toincludetheearlierdeployedlibrarycontractsasthe
+    currentversion.It'simportantthattheversionalignswiththeoneintheTokenStorage,
+    whichcanbefetchedbycallingtheversion()functionontheTokencontract.
+4. **T-REXFactoryDeployment:** Now,theFactoryDeployersetsuptheT-REXFactory.
+    Duringthedeployment,theaddressoftheImplementationAuthority,deployedinstep2,
+    mustbeincorporatedintothecontractconstructor.
+5. **LinkingT-REXFactory toImplementationAuthority:** Next, theFactoryDeployer
+    calls the setTREXFactory() function on the Implementation Authority contract,
+    integratingtheT-REXFactoryaddressestablishedinthepreviousstep.
+6. **IA (Implementation Authority) Factory Deployment:** The FactoryDeployer now
+    deploys theIAFactorycontract,enablingTokenIssuerswhowishtomaintaincontrol
+    over theirtokenupgradesto dosoautonomouslyrather thanadhering tothegeneral
+    upgradeplansetbytheT-REXFactorymanager.ThisIAFactorygetsinvokedwhenthe
+    changeImplementationAuthority()functioniscalled,whichdeploysanewnon-reference
+    IAcontractfortheirtoken,orlinksanexistingnon-referenceIAtotheirtokens.
+7. **SettingIA FactoryontheImplementationAuthority:** Thiscrucialstepenablesthe
+    reference Implementation Authorityto generatenew IA contracts.Here, theFactory
+    DeployercallsthefunctionsetIAFactory()ontheImplementationAuthoritytorecordthe
+    addressofthejust-deployedIAFactory.
+8. **FinalStep-T-REXDeployments:** TheFactoryisnowprimedforT-REXdeployments,
+    but this can only be performed from theOwner address. To improve security and
+    efficiency,it'srecommendednottouseawalletformanagingtheownershipbutinstead
+    anexternalcontractthatmanagesrolesforgrantingT-REXdeploymentrights.
+
+Remember,thedeploymentprocessisassignificantasthefinaldeploymentitself.Eachstepis
+designed to maximize the efficiency and functionality of the T-REX suite, making it a
+
+dependableplatformforissuingandmanagingsecuritytokensontheblockchain.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+#### SecurityTokenDeployment-ProxyapproachusingtheFactory
+
+**Role:** TokenDeployer
+
+TheT-REXprotocolfacilitatesthecompliantissuanceandtransferofsecuritytokensontheblockchain.
+AcrucialaspectofthisisthecreationofaT-REXsuite,acollectivetermforthesetofsmartcontracts
+that governasecuritytoken. Thedeploymentofthissuite,executedentirelyinasingleblockchain
+transaction,isorchestratedbytheT-REXFactory.Inthefollowingprocessdescription,weoutlinethe
+stepsinvolvedinthisintricatedeploymentprocedure,whichincludesthecreation ofessentialsmart
+contracts such as the Trusted Issuers Registry (TIR),Claim Topics Registry (CTR), andModular
+Compliance (MC),aswellasthe assignmentofcriticalrolestoidentifiedagents.Furthermore,this
+process employs upgradeableproxies, ensuring contract longevityandcross-chainconsistency.This
+deploymentprocessultimatelyculminatesinafullyfunctional,compliant,andowner-controlledT-REX
+suite,readyfortheissuanceandmanagementofsecuritytokens.
+
+1. **Pre-DeploymentVerification:** Thisprocesscommencesbyvalidatingtheinputsforthecreation
+    ofanewT-REXsuite.Thefactorydeployerensuresthattheprovidedtokenhasn'tbeendeployed
+    already,andthattheclaimandcompliancepatternsadheretotherequisitestructure.
+2. **Proxy Contracts Deployment:** Following validation,the coresuiteofsmart contracts,i.e.,
+    TrustedIssuersRegistry(TIR),ClaimTopicsRegistry(CTR),andModularCompliance(MC)are
+    deployed as upgradeable proxies. Additionally, depending onwhether an Identity Registry
+    Storage (IRS) is already specified, a new one is deployed or the existing oneis reused.
+    Furthermore,anIdentityRegistry(IR)isdeployed,associatingtherelevantcontracts(TIR,CTR,
+    IRS)withit,andthentheTokencontractisdeployed.Theproxypatternenablesupgradeability
+    andconsistencyofcontractaddressesacrossallEVM-compatibleblockchains,courtesyofthe
+    ERC-1822standardandtheuseofcreate2opcode.
+3. **ClaimTopicsandTrustedIssuersSetup:** Oncethecorecontractsaredeployed,thefactory
+    deployerpopulates theClaimTopicsRegistrywiththenecessaryclaimtopicsandsetsupthe
+    TrustedIssuersRegistry,associatingeachtrustedissuerwiththeirrelevantclaims.
+4. **Identity RegistryConfiguration:** The Identity Registry is then boundtotheIRS,andthe
+    relevantparties(includingthenewlydeployedTokencontract)aregrantedagentroleswithinthe
+    IdentityRegistry,allowingthemtoexecuteparticularcontractfunctions.
+5. **Modular Compliance Configuration:** The Modular Compliance contract is configuredto
+    incorporateallnecessarycompliancemodules,along withtheir respectivesettings.Thisstep
+    ensuresthecompliancerulesaresetupaccordingtothespecificsofthenewT-REXtoken.
+6. **TokenDeploymentRecord:** Thefactorymaintainsarecordofalldeployedtokenstoprevent
+    duplicationandfacilitatetracking.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+7. **OwnershipAssignment:** Uponsuccessfuldeploymentandconfiguration,ownershipofallthe
+    deployed contract proxies is transferredto the designatedowner, ensuring controlover all
+    contractfunctionalitiesisintherighthands.
+8. **T-REX Suite Deployment Notification:** The process concludes with the emission of a
+    TREXSuiteDeployedevent,signalingthesuccessfuldeploymentoftheT-REXsuiteandsharing
+    theaddressesofthedeployedcontractsalongwiththeuniquesaltusedintheprocess.
+
+#### Updatingtrustedclaimissuersandtrustedclaimtopics
+
+**Role** :ABCCorporation
+
+ABCCorporationisresponsibleforcuratingtheTrustedClaimIssuersandTrustedClaimTopicswithin
+theT-REXecosystem,accordingtotheirspecificrequirements.Theycanadd,update,orremoveclaim
+issuersandtopicstoensuretheeligibilityoftokenholders.
+
+- **TrustedClaimIssuersRegistry:** ABCCorporationownstheTrustedClaimIssuersRegistry,
+    where theymanage the claim issuersand their activities. Suppose ABCCorporation trusts
+    Luxtrustasaclaimissuerforspecificclaimtopics.Inthatcase,theycanaddLuxtrust'sidentity
+    contracttotheTrustedClaimIssuersRegistry,alongwiththearrayofclaimtopicsforwhich
+    Luxtrustistrusted.ABCCorporationmaintainstheflexibilitytodelete,update,andaddTrusted
+    ClaimIssuersintheregistryastheirneedsevolve.
+- **TrustedClaimTopicsRegistry:** Additionally,ABCCorporationownstheTrustedClaimTopics
+    Registry,wheretheymanagetheclaimtopicsthatdetermineaninvestor'seligibilityasatoken
+    holder. ABC Corporation can add or remove multipleclaim topics from this registry.For
+    example,iftheyrequireinvestorstocompleteaKYCprocess,theycanaddthecorresponding
+    claim topicindex (e.g.,KYC=42)tothe registry.Other claimtopicsmayincludeverified
+    addressproofs,validaccreditationcertificates,etc.
+
+UponpopulatingtheTrustedClaimIssuersandTrustedClaimTopicsintheT-REXecosystemfortheir
+token,aninvestor'sidentitycontractmustcontainclaimslistedintheclaimtopicsregistryandissuedby
+the trusted claim issuers toqualify as an eligible token holder. Thisprocess ensures acompliant
+environmentwhereallinvestorsmeetthe necessaryrequirementsandabidebytheestablishedrules
+governingthesecuritytoken.
+
+#### Creationofidentitiesontheblockchain
+
+Thereare two roles that are needed todeploy identitycontracts on the blockchain inthe T-REX
+ecosystem:
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+```
+● ClaimIssuers.
+● Investors/TokenHolders.
+```
+Anidentitycanbecreatedbydifferentprocesses:
+
+```
+● Anentitycan self-deployanERC-734/735compliantSmartContract(suchasONCHAINID)
+directlyonanyEVMblockchainorbyusingadecentralizedidentitymanagementsolution;
+● AnERC-734/735contractcanbedeployedonbehalfofanentitybyathirdparty(forexamplean
+exchangeplatformoratokenissuanceplatformcreatingidentitiesfortheirusersinordertohave
+themsubsequentlypopulatedwithclaimsrelatedtotokeneligibility).
+```
+**Role** :Claimissuers
+
+```
+Figure 10 :claimissuer’sidentitycreation
+```
+1. Claimissuerdeploysanidentitycontractbyanyofthemethodsmentionedabove.
+2. Itthenaddsaclaimsignerkeytotheidentitycontractdeployed.Thisclaimsignerkeycannow
+    beusedtosignclaimsrequestedbyotheridentities.Ifthiskeyisdeleted,theclaimissuerwon’t
+    beabletoissuenewclaimsonthisidentity.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+3. TheclaimissuerthenprovidestheidentitycontractaddresstoABCcorporationwhointurnadds
+    thisaddresstotheirtrustedissuersregistry.(IfABCcorporationwantsitsinvestorstohavea
+    claimissuedbythisclaimissuer).
+
+**Role** :Investors
+
+```
+Figure 11 :User’sidentitycreation
+```
+A usercandeployhis/herownidentitycontractusingourT-REX dapp(orotheridentityproviding
+services)orcanbedeployedonbehalfoftheuserby3rdpartyentitiessuchasexchanges.Ondeployment
+oftheONCHAINID,amanagementkeyisaddedbydefaultwhichiscrucialinthemanagementofkeys
+andclaimsinthecontract.
+
+#### Claimaddition
+
+Inthe T-REXecosystem,claimsplayanessentialrolebyvalidatingtheidentitiesandcredentialsof
+investors.Theyaresignedattestationsissuedbyatrustedclaimissuerthatconfirmcertainattributesor
+qualifications of the token holders, such as their identity,location, investor status, or KYC/AML
+clearance.Theseclaimsarestoredwithintheinvestor'sONCHAINID,ensuringcompliancewithlegal
+andregulatoryrequirementsforthetradingofsecuritytokens.Theprocessofaddingtheseclaimscanbe
+achieved through various approaches, each offering different levels of directness and on-chain or
+off-chainoperations.Inanycase,theClaimIssuer’swallet,usedtosigntheclaim,hastoberegisteredin
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+theClaimIssuersmartcontractasaKEY(followingtheERC-734principles)oftype 1 (management)or
+3 (claimsigner)tobeconsideredavalidclaim.
+
+**Role** :Investors+ClaimIssuers
+
+Theclaimadditioncanbedone:
+
+- **Direct onchain approach:** In thismethod, the ClaimIssuer directlyaddsthe claimtothe
+    investor'sONCHAINID.Forthistooccur,theinvestormustgrantpermissiontotheClaimIssuer
+    toaddclaimstotheirONCHAINIDbyincorporatingtheClaimIssuer'sclaimkeyontotheirown
+    ONCHAINID.
+- **Indirectonchainapproach:** ThismethodinvolvestheClaimIssuerrequestinganexecutionon
+    theinvestor'sONCHAINID(seeERC-734fordetailsabouttheexecute/approveprocess).The
+    execution request can subsequently be approved by the ONCHAINID owner, enablingthe
+    additionoftheclaimtotheirONCHAINID.
+- **Indirecthybridapproach:** Here,theClaimIssuerpreparestheclaimoff-chain(includingthe
+    Claim Issuer’ssignature) and transmits it tothe ONCHAINID owner.Theownercan then
+    incorporateitintotheirONCHAINID.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+```
+Figure 12 :sequencediagramofaclaimaddition
+```
+#### Userregistrationintheidentityregistry
+
+**Role** :ABCCorporation
+
+Oncetheinvestorhasanidentitycontractdeployed,andhaspassedKYCandeligibilitychecksrequested
+for the token considered, it must be added inthe identity registryinorder to enablethe user to
+hold/transfer the token. The purposeof this registryis to store the ONCHAINIDcontract address
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+correspondingtothewalletaddressthatshouldbeabletoholdtokens.Thiscontracthastheall-important
+function - isVerified() which is responsible for the verification of claimsin the identitycontract
+correspondingtoauser’saddress.Asdiscussedearlier,theidentityregistryinteractswiththetrusted
+issuersregistrytoverifyclaimsbasedontheinitialsecuritytokenrequirements.
+
+Forsecuritypurposes,onlythetokenissuerorhisagentcanaddanidentitycontracttotheregistryand
+onlyiftheowneroftheidentitycontractinitiatestherequesttobeaddedintheidentityregistry.Also,one
+walletaddresscanonlyhaveoneidentitycontractstoredintheregistry.
+
+The token issueror ABCcorporationhasfull ownershipofthiscontractandisresponsibleforthe
+managementofuser identities.Toregisteranewidentity,theIssuerhastocalltheregisterIdentity()
+functionintheidentityregistrycontract.Theuser’swalletaddressandtheONCHAINIDcontractaddress
+areusedasparameters.
+
+#### Complianttransferofownership
+
+TheT-REXstandardmakessurethatthetransferofsecuritytokensiscompliant.
+
+HerearethestepsT-REXtoensurecompliance:
+
+```
+Figure 13 :complianttransferofownershipofT-REXtoken
+```
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+1. Usercallsthetransfer/transferFromfunction.
+2. TheisVerified()functioniscalledfromwithinthetransfer/transferFromfunctionstoinstructthe
+    identityregistry tocheckifthereceiverisavalidinvestor(i.e.ifhisaddressisintheidentity
+    registryofthetoken -meaning heholdsthenecessaryclaimsneededtobeeligibleforthis
+    token).Ifnoidentitycontractisfoundcorrespondingtotheaddressofthereceiver,anerrorstatus
+    isreturned.
+3. Theidentityregistryfetchestheclaimsinthereceiveridentitycontractanddecodestheclaimsto
+    extracttheclaimtopicsandthesignatures.Itthencomparesthefoundclaimtopicswiththeclaim
+    topicsinthetrustedclaimtopicsregistry.Ifnomatchesarefound,afailedstatusisreturnedand
+    thetransferisnotallowedtoproceed.
+4. Ifamatchisfound,thenthesignatureischecked.First,thetrustedclaimissuersarefetchedfrom
+    thetrustedclaimissuersregistry.Thenforeachtrustedissuer,itisverifiedwhetherthesignature
+    wasdonebyaclaim signerkeypresentinthetrustedclaim issuer’sidentitycontract.Ifno
+    matchesarefound,thenafailedstatusisreturnedandthetransferisnotallowedtoproceed.
+5. Ifamatchisfound,thenasuccessstatusisreturnedtothesecuritytoken,whichmeansthatthe
+    receiveriseligible.
+6. ThesecuritytokencontractthencallsthecanTransferfunctionontheCompliancesmartcontract
+    toverifyifthetransactionisnotviolatingacomplianceruleenforcedbythelatter.
+7. TheCompliancesmartcontractperformsallchecksonthetransactionandreturnsastatus,ifthat
+    statusisnegativeitmeansthetransferisnotcompliantandthewholetransactionisrejectedby
+    thesmartcontracts.
+8. If the Compliance returnsapositivestatusthe transferoftokenscanhappenandthetoken
+    balancesareupdatedontheledger.
+
+**Tokenownershipontheblockchain**
+
+As outlined in the Ethereum Whitepaper^19 , Ethereum and other EVM-compatible blockchainsare
+composedoftwoprimaryaccounttypes:ExternallyOwnedAccounts(EOAs),controlledbyprivatekeys,
+andContractAccounts,governedbytheirassociatedcontract code.EOAsaretypicallymanagedvia
+walletssuchasMetamaskorMyEtherWallet.Thesewalletapplicationshaveevolvedtoaccommodate
+ERC-20tokens,allowingforthedisplayoftokenownershipbyEOAsandenablingtransfersoftokens
+fromanEOAtoadesignatedaddress.
+
+Forseamlessintegrationwiththesewallets,themodelproposedherepresumesthatthetokensonthe
+blockchainareownedbyanEOAthatisassociatedwithanERC-734contractaccount.Thisarrangement
+introducesaslightincreaseincomplexitycomparedtoamodelwherethetokensaredirectlyownedbyan
+ERC-734contractaccount,whichwastheoriginalintentbehindthecreationofERC-734andERC-735
+standards. However,as the adoption ofblockchaintechnologygrows,it isanticipatedthat standard
+
+(^19) https://github.com/ethereum/wiki/wiki/White-Paper
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+
+walletswillevolvetosupportERC-734IdentitytiedtoanEOA,muchlikehowtheyhaveadaptedto
+accommodateERC-20tokensandEthereumNameService(ENS).
+
+Fromitsinception,theT-REXprotocolhassupportedbothmodels.Ifthereceiver'saddressofthetoken
+transferisacontractaddresscompliantwithERC-734,thenecessaryKYCchecksareperformedas
+outlinedinthisdocument.Conversely,ifthereceiver'saddressisanEOA,asearchisconductedinthe
+IdentityRegistrytoidentifyifanIdentityislinkedtothisEOA.Followingtheestablishmentofthislink,
+theKYCchecksarethenperformed.
+
+**Conclusion**
+
+The advent of blockchain technology has opened up new possibilities for the financial markets,
+particularlyin the realm of assettokenization.TheT-REXprotocol, asoutlinedinthiswhitepaper,
+representsasignificantstepforwardinthisdirection.Byenablingcompliantissuanceandmanagementof
+permissionedtokens,T-REXbringsunprecedentedefficiency,accessibility,andliquiditytothemarket.
+
+However,thejourneytowardswidespreadadoption oftokenizedsecuritiesisnotwithoutchallenges.
+Regulatorycompliance,identitymanagement,andensuringtherightsandsecurityofallstakeholdersare
+criticalissuesthatneedtobeaddressed.TheT-REXprotocol, withits open-sourceERC3643token
+standardanddecentralizedvalidationsystem,offersrobustsolutionstothesechallenges.
+
+Aswemoveforward,itisessentialtocontinuerefiningandexpandingthesesolutions,keepingpacewith
+theevolvingregulatorylandscapeandtheneedsofthemarket.Thefutureoffinancialmarketsliesin
+harnessingthepowerofblockchaintechnology,andtheT-REXprotocolispoisedtoplayapivotalrolein
+thistransformation.
+
+**tokeny** - AcceleratingCapitalMarketswithTokenization-www.tokeny.com-contact@tokeny.com
+
+ThisworkislicensedunderaCreativeCommonsAttribution-NoDerivatives4.0InternationalLicense.Youshouldnotrelyonthisframeworkas
+legalorfinancialadvice.Itisdesignedforgeneralinformationalpurposesonly.Thisframeworkisprovided“asis”withnorepresentations,
+warrantiesorobligationstoupdate,althoughwereservetherighttomodifyorchangethisframeworkfromtimetotime.
+
+

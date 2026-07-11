@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ComplianceMetricsResponse",
+  "type": "object",
+  "required": [
+    "denom_policies",
+    "denylisted",
+    "frozen_count",
+    "kyc_approved",
+    "kyc_pending",
+    "kyc_revoked"
+  ],
+  "properties": {
+    "denom_policies": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "denylisted": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "frozen_count": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "kyc_approved": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "kyc_pending": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "kyc_revoked": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,392 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { useMemo } from 'react';
+import { 
+  Shield, 
+  TrendingUp, 
+  Users, 
+  Activity,
+  ArrowRight,
+  CheckCircle,
+  Wallet,
+  Building2,
+  FileText,
+  Lock,
+  DollarSign,
+  Zap
+} from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useWallet } from '@/hooks/use-wallet';
+import { useAssets } from '@/hooks/use-asets';
+import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
+
+export default function LandingPage() {
+  const router = useRouter();
+  const { address, balance, connectKeplr, isConnected, trexClient } = useWallet();
+  const { assets, loading } = useAssets({ trexClient, walletAddress: address });
+
+  // Calculate portfolio stats
+  const portfolioStats = useMemo(() => {
+    const totalAssets = assets.length;
+    const totalValue = assets.reduce((sum, asset) => sum + asset.underlyingValue, 0);
+    const compliantAssets = assets.filter(a => a.complianceStatus === 'compliant').length;
+    
+    return {
+      totalAssets,
+      totalValue,
+      compliantAssets,
+      complianceRate: totalAssets > 0 ? (compliantAssets / totalAssets) * 100 : 0
+    };
+  }, [assets]);
+
+  const platformFeatures = [
+    {
+      title: 'Multi-Token Architecture',
+      description: 'Create unlimited tokenized assets, each with dedicated smart contracts',
+      icon: Building2,
+      color: 'text-blue-600 dark:text-blue-400',
+      bgGradient: 'from-blue-500/10 to-cyan-500/10',
+      iconBg: 'bg-gradient-to-br from-blue-500 to-cyan-500',
+    },
+    {
+      title: 'CW-3643 Compliant',
+      description: 'Full Rapptor standard implementation with regulatory compliance',
+      icon: FileText,
+      color: 'text-green-600 dark:text-green-400',
+      bgGradient: 'from-green-500/10 to-emerald-500/10',
+      iconBg: 'bg-gradient-to-br from-green-500 to-emerald-500',
+    },
+    {
+      title: 'Identity Registry',
+      description: 'Built-in KYC/AML verification and claims management',
+      icon: Users,
+      color: 'text-purple-600 dark:text-purple-400',
+      bgGradient: 'from-purple-500/10 to-pink-500/10',
+      iconBg: 'bg-gradient-to-br from-purple-500 to-pink-500',
+    },
+    {
+      title: 'Compliance Modules',
+      description: 'Programmable transfer rules and country restrictions',
+      icon: Lock,
+      color: 'text-emerald-600 dark:text-emerald-400',
+      bgGradient: 'from-emerald-500/10 to-teal-500/10',
+      iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-500',
+    },
+  ];
+
+  const stats = [
+    {
+      title: 'Total Assets',
+      value: portfolioStats.totalAssets.toString(),
+      subtitle: 'Tokenized',
+      icon: Building2,
+      color: 'text-blue-600 dark:text-blue-400',
+      bgGradient: 'from-blue-500/10 to-cyan-500/10',
+      iconBg: 'bg-gradient-to-br from-blue-500 to-cyan-500',
+    },
+    {
+      title: 'Portfolio Value',
+      value: `$${(portfolioStats.totalValue / 1_000_000).toFixed(2)}M`,
+      subtitle: 'Total Value',
+      icon: DollarSign,
+      color: 'text-green-600 dark:text-green-400',
+      bgGradient: 'from-green-500/10 to-emerald-500/10',
+      iconBg: 'bg-gradient-to-br from-green-500 to-emerald-500',
+    },
+    {
+      title: 'Native Balance',
+      value: balance ? `${(parseFloat(balance) / 1_000_000).toFixed(4)}` : '0.0000',
+      subtitle: 'ZIG (Gas)',
+      icon: Zap,
+      color: 'text-purple-600 dark:text-purple-400',
+      bgGradient: 'from-purple-500/10 to-pink-500/10',
+      iconBg: 'bg-gradient-to-br from-purple-500 to-pink-500',
+    },
+    {
+      title: 'Compliance',
+      value: `${portfolioStats.complianceRate.toFixed(0)}%`,
+      subtitle: 'Compliant',
+      icon: Shield,
+      color: 'text-emerald-600 dark:text-emerald-400',
+      bgGradient: 'from-emerald-500/10 to-teal-500/10',
+      iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-500',
+    },
+  ];
+
+  return (
+    <div className="space-y-8 relative w-full">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 -z-10 h-full w-full bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5" />
+      
+      {/* Hero Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center space-y-4"
+      >
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
+          <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 dark:from-blue-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
+            RWA
+          </span>
+        </h1>
+        <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          Tokenize Real-World Assets with Full Regulatory Compliance
+        </p>
+
+        {!isConnected && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Button
+              size="lg"
+              onClick={connectKeplr}
+              className="gap-2 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white shadow-lg text-lg px-8 py-6"
+            >
+              <Wallet className="h-5 w-5" />
+              Connect Wallet
+              <ArrowRight className="h-5 w-5" />
+            </Button>
+          </motion.div>
+        )}
+
+        {isConnected && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="flex items-center justify-center gap-3 text-sm text-muted-foreground"
+          >
+            <Wallet className="h-4 w-4" />
+            <span>Connected: {address?.slice(0, 10)}...{address?.slice(-6)}</span>
+          </motion.div>
+        )}
+      </motion.div>
+
+      {/* Stats Section - Only show when connected */}
+      {isConnected && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            {loading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-32 w-full" />
+              ))
+            ) : (
+              stats.map((stat, index) => (
+                <motion.div
+                  key={stat.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 + index * 0.1 }}
+                >
+                  <Card className={`relative overflow-hidden border-0 shadow-lg bg-gradient-to-br ${stat.bgGradient}`}>
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/5 to-transparent rounded-full -mr-16 -mt-16 pointer-events-none" />
+                    <CardContent className="pt-6 relative">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm font-medium text-muted-foreground">
+                            {stat.title}
+                          </p>
+                          <div className={`h-10 w-10 rounded-lg ${stat.iconBg} flex items-center justify-center shadow-lg`}>
+                            <stat.icon className="h-5 w-5 text-white" />
+                          </div>
+                        </div>
+                        <div>
+                          <p className={`text-3xl font-bold ${stat.color}`}>{stat.value}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {stat.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))
+            )}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Quick Actions - When connected */}
+      {isConnected && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+          className="space-y-4"
+        >
+          <h2 className="text-2xl font-bold">Quick Actions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link href="/issuance">
+              <Card className="cursor-pointer hover:shadow-lg transition-shadow border-0 bg-gradient-to-br from-blue-500/5 to-cyan-500/5 h-full">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
+                      <Building2 className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-base">Create Asset</CardTitle>
+                      <CardDescription className="text-xs">Issue new token</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+              </Card>
+            </Link>
+            <Link href="/assets">
+              <Card className="cursor-pointer hover:shadow-lg transition-shadow border-0 bg-gradient-to-br from-green-500/5 to-emerald-500/5 h-full">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+                      <TrendingUp className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-base">View Assets</CardTitle>
+                      <CardDescription className="text-xs">Manage portfolio</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+              </Card>
+            </Link>
+            <Link href="/manage">
+              <Card className="cursor-pointer hover:shadow-lg transition-shadow border-0 bg-gradient-to-br from-purple-500/5 to-pink-500/5 h-full">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                      <Users className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-base">Manage Tokens</CardTitle>
+                      <CardDescription className="text-xs">Transfer & admin</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+              </Card>
+            </Link>
+            <Link href="/compliance">
+              <Card className="cursor-pointer hover:shadow-lg transition-shadow border-0 bg-gradient-to-br from-emerald-500/5 to-teal-500/5 h-full">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
+                      <Shield className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-base">Compliance</CardTitle>
+                      <CardDescription className="text-xs">Monitor status</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+              </Card>
+            </Link>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Platform Features - When NOT connected */}
+      {!isConnected && (
+        <>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="space-y-4"
+          >
+            <h2 className="text-2xl font-bold text-center">Platform Features</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {platformFeatures.map((feature, index) => (
+                <motion.div
+                  key={feature.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 + index * 0.1 }}
+                >
+                  <Card className={`relative overflow-hidden border-0 shadow-lg bg-gradient-to-br ${feature.bgGradient} h-full`}>
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/5 to-transparent rounded-full -mr-16 -mt-16 pointer-events-none" />
+                    <CardContent className="pt-6 relative">
+                      <div className="space-y-4">
+                        <div className={`h-12 w-12 rounded-xl ${feature.iconBg} flex items-center justify-center shadow-lg`}>
+                          <feature.icon className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className={`font-semibold text-lg mb-2 ${feature.color}`}>
+                            {feature.title}
+                          </h3>
+                          <p className="text-sm text-muted-foreground">
+                            {feature.description}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Key Benefits */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 }}
+          >
+            <Card className="border-0 shadow-2xl bg-gradient-to-br from-background/50 to-background/80 backdrop-blur">
+              <CardHeader className="text-center">
+                <CardTitle className="text-2xl">Why Choose TREX?</CardTitle>
+                <CardDescription>
+                  Enterprise-grade security token infrastructure
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="flex flex-col items-center text-center gap-3">
+                    <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-lg">
+                      <CheckCircle className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-semibold mb-1">KYC/AML Integration</p>
+                      <p className="text-sm text-muted-foreground">
+                        Built-in identity verification and claims management
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center text-center gap-3">
+                    <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg">
+                      <Shield className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-semibold mb-1">Transfer Rules</p>
+                      <p className="text-sm text-muted-foreground">
+                        Programmable compliance checks for every transaction
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center text-center gap-3">
+                    <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
+                      <Activity className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-semibold mb-1">Factory Pattern</p>
+                      <p className="text-sm text-muted-foreground">
+                        Deploy unlimited compliant tokens with shared infrastructure
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </>
+      )}
+    </div>
+  );
+}

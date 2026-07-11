@@ -1,0 +1,98 @@
+###############################
+# Production .gitignore
+# Keeps source code, documentation, scripts, and artifacts under version control
+# while excluding build caches, secrets, and transient outputs
+###############################
+
+# Build output
+target/
+**/target/
+.target/
+wasm32/
+pkg/
+coverage/
+*.profraw
+*.profdata
+
+# Secrets and environment files
+.env
+.env.*
+*.env.local
+*.secret
+*.key
+*.pem
+scripts/validators.env
+scripts/last_deploy.env
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+*~
+
+# Caches
+/.cargo/
+/.rustup/
+/.rustc_info.json
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime artifacts
+.last_code_id
+.last_contract_address
+*.out
+*.log
+tx_*.json
+*_resp.json
+*_resp_*.json
+.*.json
+post_exec_queries*.json
+
+# Temporary files
+*.bak
+*.old
+*.tmp
+scripts/tmp/
+scripts/test-data/
+scripts/localnet/
+backup/
+
+# Documentation PDF (too large)
+*.pdf
+
+# Docker cache
+.docker/
+docker-compose.override.yml
+
+# Keep important directories
+!artifacts/
+!schema/
+!**/artifacts/
+!**/schema/
+!docs/
+!examples/
+!scripts/
+
+
+
+# Keep WASM binaries in artifacts
+!artifacts/*.wasm
+!**/artifacts/*.wasm
+
+# Keep test and deployment files
+!test_run_summary.jsonl
+!testcases.md
+!scripts/**/*.sh
+!scripts/**/*.env.example
+
+
+
+# extras (staged reference material, already integrated into contracts/ — see their READMEs)
+fracks_modules/
+fracks-compliance/

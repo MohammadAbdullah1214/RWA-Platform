@@ -1,0 +1,67 @@
+================================================================================
+ZAMANT T-REX PLATFORM - DEPLOYMENT & TESTING REPORT
+================================================================================
+
+Deployment Date: Wed Jan 14 22:17:59 PKT 2026
+
+CORE INFRASTRUCTURE:
+- IRS Address: zig1q9kw02t9rfaeeujq23zgshgqyx6wq2e592w5eyraf40fknzfgums5kkrkv
+- Factory Address: zig1nls3v6tvqsz23ktfs4eawd8nfxjgrdvwtggpq6lcm2uk9zduevkqxquwj7
+
+ASSET 1 - REAL ESTATE (MPRE):
+- Token: zig1x0uttydkqqsm47jfalw6g2hpdl3wat7j3jxnexgqqlzzfan2vj7q572rvu
+- IR: zig1nl2pzqnsa2rhaukcktetrfx4zq06wdtyaqdny5vzfp3mv2njw8tstvtccp
+- TIR: zig1x833unm87syjd4yf3wgt8h4kpjg8uqtpmd4w7g5t9w0nqwj8z7kq7e0846
+- CTR: zig14hzmwxu7s9zwp7y7ydxx95u9gzm9mf4xgtqdfh4rjcyw9rxm2kaqnyu8aa
+- Compliance: zig1ynzv2ugv6fc9zj2n9glfzdxaazrml7efluvnqaks23tvw0c6n7ss2vwcva
+- Required Topics: 1 (KYC), 2 (AML)
+- Minting Cap: 75,000,000 MPRE (75M tokens)
+
+ASSET 2 - COMMODITY (GOLD):
+- Token: zig1d4kpq38ggmx4ed56eu3swar5r2nlvnv3e0mkjuxnxmynyfm9chns0h8zxe
+- IR: zig1j8xkn9z2vtkhh2w3nfkxm9hd6nwyuner5usqjtxh4ann5mwe53psx4vv5q
+- TIR: zig1zuf3zmdhqparqjf5de5ez5nj62jmyr5zpjt6t2233wfqpwaj6qvsfrthj9
+- CTR: zig1hdejrl8t0hs7jqygdksm0ndcmpmkv93tj4dndlchnex8ar5et48sa09ddq
+- Compliance: zig18xecxj9wmaffht7tle5sskssfcjw083gm4r0x6eluy8h0wjsuj0qqjsslq
+- Required Topics: 1 (KYC), 2 (AML), 5 (ABL)
+- Minting Cap: 1,000,000 GOLD (1M tokens)
+
+INVESTORS:
+- Investor 1 Wallet: zig19cjkl38hr04k6xnvfyh37kka9ad289yey7xaxj
+- Investor 1 OnChainID: zig17c3wy9duv4nf4jqunnmx0mcu9j833uj7zzs4r9rjzc3ycv0nghasazqxkp
+- Investor 2 Wallet: zig1na0dxlypu042d3snpwjhw3lxakjg5h60daatla
+- Investor 2 OnChainID: zig1cww0fh4hza9f7vhrfyuejm3cfymw28rgpknjs3wdkc04f53r9p0qy3q7qt
+
+BALANCES:
+- Asset 1 (MPRE) - Investor 1: 850000000
+- Asset 1 (MPRE) - Investor 2: 100000000
+- Asset 2 (GOLD) - Investor 1: 5000000000
+
+IRS INTEGRATION VERIFICATION:
+✓ Both Asset 1 and Asset 2 IRs linked to shared IRS
+✓ Investors registered ONCE in IRS
+✓ Both tokens verify investors via IRS automatically
+✓ No per-token registration required
+✓ Cross-asset verification working correctly
+
+TEST RESULTS:
+✓ Contract deployment successful
+✓ Token creation via Factory working
+✓ IRS registration working
+✓ IR automatic IRS fallback working
+✓ Claim-based verification working
+✓ Minting with proper issuer role working
+✓ Minting cap enforcement working (SECURITY FIX)
+✓ Transfer with compliance checks working
+✓ Failure cases handled correctly
+✓ Cross-asset IRS verification working
+✓ Different compliance rules per token working
+✓ Cap overflow protection verified
+
+ARCHITECTURE VALIDATED:
+✓ Per-Asset IR + Shared IRS architecture
+✓ Register once, trade anywhere functionality
+✓ Token-specific compliance rules maintained
+✓ ERC-3643 v4.0 compliance achieved
+
+================================================================================

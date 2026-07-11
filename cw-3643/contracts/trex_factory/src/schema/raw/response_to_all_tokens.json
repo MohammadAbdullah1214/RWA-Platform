@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AllTokensResponse",
+  "type": "object",
+  "required": [
+    "tokens"
+  ],
+  "properties": {
+    "tokens": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/TokenInfoResponse"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "TokenInfoResponse": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "claim_topics_registry",
+        "compliance",
+        "contract_address",
+        "deployed_at",
+        "description",
+        "identity_registry",
+        "legal_owner",
+        "name",
+        "reference_id",
+        "symbol",
+        "trusted_issuers_registry"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "claim_topics_registry": {
+          "type": "string"
+        },
+        "compliance": {
+          "type": "string"
+        },
+        "contract_address": {
+          "type": "string"
+        },
+        "deployed_at": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "description": {
+          "type": "string"
+        },
+        "identity_registry": {
+          "type": "string"
+        },
+        "legal_owner": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "reference_id": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "trusted_issuers_registry": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

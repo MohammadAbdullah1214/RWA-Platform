@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DenomAdminsResponse",
+  "type": "object",
+  "required": [
+    "bank_admin",
+    "metadata_admin"
+  ],
+  "properties": {
+    "bank_admin": {
+      "type": "string"
+    },
+    "metadata_admin": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

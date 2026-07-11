@@ -1,0 +1,11 @@
+{
+  "name": "RWA Token",
+  "symbol": "RWA",
+  "decimals": 6,
+  "initial_balances": [{ "address": "zig1ug335mpcdn2vpk8p08v4k9z7cqtdg0jj4tqr92", "amount": "1000000" }],
+  "issuer": "zig1m2n9paum8xx8hyg4v6gz60fmr9f4sdz7d2mg8j",
+  "controller": "zig1m2n9paum8xx8hyg4v6gz60fmr9f4sdz7d2mg8j",
+  "owner": "zig1ug335mpcdn2vpk8p08v4k9z7cqtdg0jj4tqr92",
+  "cap": null,
+  "require_kyc_for_transfer": true
+}

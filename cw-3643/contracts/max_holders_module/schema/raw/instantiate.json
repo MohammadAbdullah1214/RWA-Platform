@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InstantiateMsg",
+  "type": "object",
+  "required": [
+    "compliance_hub",
+    "owner"
+  ],
+  "properties": {
+    "compliance_hub": {
+      "type": "string"
+    },
+    "max_holders": {
+      "description": "Max number of distinct token holders. None = unlimited.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "owner": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

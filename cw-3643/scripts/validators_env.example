@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+# ZigChain network configuration (user-provided)
+export ZIG_NODE="https://public-zigchain-testnet-rpc.numia.xyz/"
+export ZIG_CHAIN_ID="zig-test-2"
+export FEE_DENOM="uzig"
+export GAS_PRICES="0.0025${FEE_DENOM}"
+export GAS_ADJ="1.3"
+export KEYRING_BACKEND="test"
+export KEY=""
+export DEPLOY_KEY=""
+export ISSUER1_KEY=""
+
+
+# Artifacts (adjust if your filenames differ)
+export CTR_WASM="artifacts/claim_topics_registry_cw.wasm"
+export TIR_WASM="artifacts/trusted_issuers_registry_cw.wasm"
+export ONID_WASM="artifacts/onchainid_cw.wasm"
+export IR_WASM="artifacts/identity_registry_cw.wasm"
+export COMP_WASM="artifacts/compliance_contract_cw.wasm"
+export TOKEN_WASM="artifacts/my_first_cw.wasm"
+
+# Identities (user-provided)
+export ADMIN_ADDR=""   # resolved from KEY if empty
+export ISSUER1_ADDR="" # defaults to ADMIN_ADDR if empty
+export ALICE_ADDR=""
+export BOB_ADDR=""
+export ALICE2_ADDR=""
+
+# Compliance defaults
+export COUNTRY_ALLOW_LIST="US"
+export ALICE_LIMIT="50"
+
+# Output dir for stored code_ids and addresses
+export OUT_DIR="scripts/vars"
+export STORE_PAUSE="10"  # seconds between store txs to avoid sequence/rpc issues
+export BROADCAST_NODE="https://public-zigchain-testnet-rpc.numia.xyz/"
+export INSTANTIATE_FAST=1
+export STORE_WAIT_INIT="8"  # initial seconds to wait before tx/log polling
+export STORE_ATTEMPTS_TX="180"   # tx polling attempts
+export STORE_ATTEMPTS_LIST="300" # list-code polling attempts
+export STORE_SLEEP="3"           # seconds between polling attempts
+export INSTANTIATE_WAIT_INIT="6"  # initial delay before tx/log polling
+export INSTANTIATE_ATTEMPTS_TX="180" # instantiate tx polling attempts
+export INSTANTIATE_PAUSE="6"      # delay between instantiations
+export INSTANTIATE_SLEEP="3"      # seconds between polling attempts
+
+# Test runner behavior
+# FIXUP=1 performs environment setup (register identities with country, set compliance, set KYC) before tests.
+# REVERT=1 undoes fixup (unregister identities, clear compliance, reset KYC) and skips fixup.
+export FIXUP=0
+export REVERT=0

@@ -1,0 +1,39 @@
+# Dependencies and package-manager stores
+node_modules/
+.pnpm-store/
+.pnp
+.pnp.*
+
+# Build output and caches
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+target/
+
+# Environment and secrets
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+!*.env.example
+*.env.local
+
+# Local tooling
+.agents/
+.codex/
+.nested-git-backups/
+.vscode/
+.idea/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.DS_Store
+Thumbs.db

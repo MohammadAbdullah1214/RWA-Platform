@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ConfigResponse",
+  "type": "object",
+  "required": [
+    "admin",
+    "compliance_code_id",
+    "ctr_code_id",
+    "default_controller",
+    "default_issuer",
+    "default_owner",
+    "identity_registry_storage",
+    "ir_code_id",
+    "onchainid_code_id",
+    "tir_code_id",
+    "token_code_id"
+  ],
+  "properties": {
+    "admin": {
+      "type": "string"
+    },
+    "compliance_code_id": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "ctr_code_id": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "default_controller": {
+      "type": "string"
+    },
+    "default_issuer": {
+      "type": "string"
+    },
+    "default_owner": {
+      "type": "string"
+    },
+    "identity_registry_storage": {
+      "type": "string"
+    },
+    "ir_code_id": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "onchainid_code_id": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "tir_code_id": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "token_code_id": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    }
+  },
+  "additionalProperties": false
+}

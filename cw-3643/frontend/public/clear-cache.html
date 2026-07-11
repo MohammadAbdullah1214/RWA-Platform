@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Browser Cache for Fresh Contracts</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        .button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .success {
+            background: #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        .warning {
+            background: #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .info {
+            background: #3b82f6;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .code {
+            background: #1f2937;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        ul {
+            line-height: 1.8;
+        }
+        .step {
+            background: #f3f4f6;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Clear Browser Cache for Fresh Contracts</h1>
+        
+        <div class="warning">
+            <strong>⚠️ IMPORTANT:</strong> You're seeing old data because your browser has cached the previous contract addresses and data. This page will help you clear everything.
+        </div>
+
+        <div class="step">
+            <h3>Step 1: Clear All Storage</h3>
+            <p>Click this button to clear all browser storage:</p>
+            <button class="button" onclick="clearAllStorage()">🗑️ CLEAR ALL BROWSER DATA</button>
+            <div id="clearSuccess" class="success">
+                ✅ All browser storage cleared successfully!
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Hard Refresh</h3>
+            <p>After clearing storage, hard refresh the page:</p>
+            <ul>
+                <li><strong>Windows/Linux:</strong> Press <code>Ctrl + Shift + R</code> or <code>Ctrl + F5</code></li>
+                <li><strong>Mac:</strong> Press <code>Cmd + Shift + R</code></li>
+            </ul>
+            <button class="button" onclick="hardRefresh()">🔄 HARD REFRESH NOW</button>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Verify Fresh State</h3>
+            <p>After hard refresh, go to <a href="http://localhost:3000" target="_blank">http://localhost:3000</a></p>
+            <p>You should see:</p>
+            <ul>
+                <li>❌ No tokens or balances</li>
+                <li>❌ No registered identities</li>
+                <li>❌ No trusted issuers</li>
+                <li>❌ No claim topics</li>
+                <li>✅ Clean, empty dashboard</li>
+            </ul>
+        </div>
+
+        <div class="info">
+            <h3>📋 New Contract Addresses (Active)</h3>
+            <div class="code">
+Token:      zig15d6p5twet7svdskpmkyzc92j268u0enxexfh95dudl5eytcx9xzskuduel
+IR:         zig1k9tgxhx5u7ckk7fwsqnezpsavk6sxsnt2yzrslg00etng4pj7skqhdl9uy
+TIR:        zig1g7rx34vu76ckdupyclf7s0nq0rrtje6elrj5s6jl8htndm4xhc0sffnsrw
+CTR:        zig1z47k5f09afk7sr46rg7zkzj70xhsvu9eu95hmsjsf5c9rfvvqh0sejrlvh
+Compliance: zig1mch49ad7hrtn0y3aq6958tfckrju0l2lq66hvfh74lsjmeu56xusjkehgp
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>🔧 Manual Method (If button doesn't work)</h3>
+            <p>Open browser DevTools (F12), go to Console tab, and paste:</p>
+            <div class="code">
+localStorage.clear();
+sessionStorage.clear();
+if ('caches' in window) {
+    caches.keys().then(names => {
+        names.forEach(name => caches.delete(name));
+    });
+}
+console.log('✅ All cache cleared!');
+location.reload(true);
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function clearAllStorage() {
+            try {
+                // Clear localStorage
+                localStorage.clear();
+                
+                // Clear sessionStorage
+                sessionStorage.clear();
+                
+                // Clear IndexedDB
+                if (window.indexedDB) {
+                    indexedDB.databases().then(dbs => {
+                        dbs.forEach(db => indexedDB.deleteDatabase(db.name));
+                    }).catch(e => console.log('IndexedDB clear:', e));
+                }
+                
+                // Clear Service Worker caches
+                if ('caches' in window) {
+                    caches.keys().then(names => {
+                        names.forEach(name => caches.delete(name));
+                    });
+                }
+                
+                // Clear cookies for localhost
+                document.cookie.split(";").forEach(c => {
+                    document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+                });
+                
+                // Show success message
+                document.getElementById('clearSuccess').style.display = 'block';
+                
+                console.log('✅ All browser storage cleared!');
+                console.log('✅ localStorage cleared');
+                console.log('✅ sessionStorage cleared');
+                console.log('✅ Cache storage cleared');
+                console.log('✅ Cookies cleared');
+                
+                setTimeout(() => {
+                    alert('✅ All cache cleared! Click OK, then do a hard refresh (Ctrl+Shift+R)');
+                }, 500);
+                
+            } catch (e) {
+                console.error('Error clearing storage:', e);
+                alert('⚠️ Error clearing storage. Please use the manual method below.');
+            }
+        }
+
+        function hardRefresh() {
+            // Force hard reload
+            window.location.href = 'http://localhost:3000?t=' + Date.now();
+            setTimeout(() => {
+                location.reload(true);
+            }, 100);
+        }
+
+        // Auto-clear on page load
+        window.addEventListener('load', () => {
+            console.log('%c🧹 Cache Clearing Tool Loaded', 'font-size: 20px; color: #667eea; font-weight: bold;');
+            console.log('%cClick the button or use clearAllStorage() function', 'font-size: 14px; color: #666;');
+        });
+    </script>
+</body>
+</html>
