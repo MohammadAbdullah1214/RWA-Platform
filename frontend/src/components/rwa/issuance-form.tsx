@@ -93,9 +93,6 @@ const issuanceSchema = z.object({
     legalOwner: z.string().min(1, "Asset legal owner wallet is required"),
   }),
   complianceRequirements: z.object({
-    kycRequired: z.boolean().default(true),
-    amlRequired: z.boolean().default(true),
-    accreditedInvestorsOnly: z.boolean().default(false),
     jurisdiction: z
       .array(z.string())
       .min(1, "Select at least one jurisdiction"),
@@ -127,13 +124,11 @@ const jurisdictionOptions = [
 ];
 
 const CLAIM_TOPICS = [
-  { id: 1, key: "kycRequired", label: "KYC", description: "Know Your Customer" },
-  { id: 2, key: "amlRequired", label: "AML", description: "Anti-Money Laundering" },
+  { id: 1, label: "KYC" },
+  { id: 2, label: "AML" },
   {
     id: 3,
-    key: "accreditedInvestorsOnly",
     label: "Accredited",
-    description: "Accredited investor verification",
   },
 ] as const;
 
@@ -197,9 +192,6 @@ export function IssuanceForm() {
         legalOwner: "",
       },
       complianceRequirements: {
-        kycRequired: true,
-        amlRequired: true,
-        accreditedInvestorsOnly: false,
         jurisdiction: ["us"],
       },
       tokenDetails: {
@@ -305,9 +297,14 @@ export function IssuanceForm() {
     form.setValue("documents", newFiles);
   };
 
-  const getRequiredClaimTopics = (data: IssuanceFormValues) =>
-    CLAIM_TOPICS.filter((topic) => data.complianceRequirements[topic.key])
-      .map((topic) => topic.id);
+  const getRequiredClaimTopics = () =>
+    Array.from(
+      new Set(
+        claimIssuers
+          .map((issuer) => Number(issuer.topic))
+          .filter((topic) => Number.isInteger(topic) && topic > 0),
+      ),
+    );
 
   const buildClaimDetails = (requiredTopics: number[]) => {
     const issuerTopics = new Map<string, Set<number>>();
@@ -577,7 +574,7 @@ export function IssuanceForm() {
     setIsSubmitting(true);
 
     try {
-      const requiredTopics = getRequiredClaimTopics(data);
+      const requiredTopics = getRequiredClaimTopics();
       if (requiredTopics.length === 0) {
         throw new Error("Select at least one required claim topic.");
       }
@@ -726,7 +723,7 @@ export function IssuanceForm() {
     form.trigger(fieldsToValidate).then((isValid) => {
       if (isValid && currentStep === 3) {
         try {
-          const requiredTopics = getRequiredClaimTopics(form.getValues());
+          const requiredTopics = getRequiredClaimTopics();
           if (requiredTopics.length === 0) {
             throw new Error("Select at least one required claim topic.");
           }
@@ -845,7 +842,6 @@ export function IssuanceForm() {
         ];
       case 3:
         return [
-          "complianceRequirements.kycRequired",
           "complianceRequirements.jurisdiction",
         ];
       case 4:
@@ -1229,70 +1225,6 @@ export function IssuanceForm() {
               </h3>
 
               <div className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="complianceRequirements.kycRequired"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>KYC Verification Required</FormLabel>
-                        <FormDescription>
-                          Investors must complete Know Your Customer
-                          verification
-                        </FormDescription>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="complianceRequirements.amlRequired"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>AML Screening Required</FormLabel>
-                        <FormDescription>
-                          Anti-Money Laundering screening for all transactions
-                        </FormDescription>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="complianceRequirements.accreditedInvestorsOnly"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>Accredited Investors Only</FormLabel>
-                        <FormDescription>
-                          Restrict to accredited investors only
-                        </FormDescription>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-
                 <FormField
                   control={form.control}
                   name="complianceRequirements.jurisdiction"

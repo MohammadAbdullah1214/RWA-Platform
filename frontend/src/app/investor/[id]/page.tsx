@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -43,11 +42,8 @@ interface HoldingRow {
 }
 
 export default function InvestorDashboardPage() {
-  const params = useParams();
   const { address, trexClient, connectKeplr, isConnected } = useWallet();
-  const routeWallet = typeof params?.id === "string" ? params.id : undefined;
-  const investorWallet = routeWallet || address || "";
-  const canManageIdentity = !!address && investorWallet === address;
+  const investorWallet = address || "";
 
   const { assets, loading: assetsLoading, loadAssets } = useAssetsContext();
   const [holdings, setHoldings] = useState<HoldingRow[]>([]);
@@ -160,7 +156,6 @@ export default function InvestorDashboardPage() {
           <OnchainIdAction
             walletAddress={investorWallet}
             trexClient={trexClient}
-            canCreate={canManageIdentity}
             refreshKey={identityRefreshKey}
           />
           <Button
