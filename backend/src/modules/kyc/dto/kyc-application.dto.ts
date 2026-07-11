@@ -146,6 +146,22 @@ export class UpdateKycApplicationDto {
   @IsOptional()
   notes?: string;
 
+  @IsArray()
+  @IsInt({ each: true })
+  @IsOptional()
+  missingTopics?: number[];
+
+  @IsString()
+  @IsOptional()
+  assignedIssuerWallet?: string | null;
+
+  @IsString()
+  @IsOptional()
+  onchainIdAddress?: string;
+
+  @IsOptional()
+  onchainIdCreated?: boolean;
+
   @IsOptional()
   riskScore?: number;
 }

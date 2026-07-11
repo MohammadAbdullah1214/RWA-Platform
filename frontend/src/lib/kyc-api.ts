@@ -122,6 +122,23 @@ export async function approveKycApplication(
   });
 }
 
+export async function updateKycApplication(
+  id: string,
+  payload: {
+    status?: KycStatus;
+    notes?: string;
+    missingTopics?: number[];
+    assignedIssuerWallet?: string | null;
+    onchainIdAddress?: string;
+    onchainIdCreated?: boolean;
+  }
+): Promise<KycApplication> {
+  return apiFetch<KycApplication>(`/kyc/applications/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function rejectKycApplication(
   id: string,
   payload: { reviewedBy: string; rejectionReason: string; notes?: string }

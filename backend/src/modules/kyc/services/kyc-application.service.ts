@@ -201,9 +201,19 @@ export class KycApplicationService {
   ): Promise<KycApplication> {
     await this.findOne(id); // Verify exists
 
+    const data = {
+      ...dto,
+      assignedIssuerWallet:
+        dto.assignedIssuerWallet === null
+          ? null
+          : dto.assignedIssuerWallet
+            ? this.normalizeWallet(dto.assignedIssuerWallet)
+            : undefined,
+    };
+
     return this.prisma.kycApplication.update({
       where: { id },
-      data: dto,
+      data,
     });
   }
 

@@ -45,6 +45,7 @@ import {
 import {
   listKycApplications,
   approveKycApplication,
+  updateKycApplication,
   rejectKycApplication,
   type KycApplication,
 } from "@/lib/kyc-api";
@@ -155,14 +156,18 @@ export default function KycProviderPage() {
         (await trexClient.getIssuerTopics(address, tokenTir).catch(() => null)) ||
         [];
 
-      const unauthorizedTopic = topicsToIssue.find(
+      const authorizedTopics = topicsToIssue.filter((topic) =>
+        providerTopics.includes(topic),
+      );
+      const remainingTopics = topicsToIssue.filter(
         (topic) => !providerTopics.includes(topic),
       );
-      if (unauthorizedTopic) {
-        toast.error(`Approval blocked: topic ${unauthorizedTopic} not authorized`, {
+
+      if (authorizedTopics.length === 0) {
+        toast.error("Approval blocked: no authorized claim topics", {
           id: loadingToast,
           description:
-            "This wallet is not a trusted issuer for every missing token claim.",
+            "This wallet is not a trusted issuer for any missing token claim on this token.",
         });
         return;
       }
@@ -174,6 +179,10 @@ export default function KycProviderPage() {
           )
         : await trexClient.resolveOnchainIdentity(selectedApp.walletAddress);
       let onchainIdAddress = identity.onchainIdAddress || undefined;
+
+      if (!onchainIdAddress && selectedApp.onchainIdAddress) {
+        onchainIdAddress = selectedApp.onchainIdAddress;
+      }
 
       if (!onchainIdAddress) {
         const storedIdentity = await getStoredOnchainIdentity(
@@ -203,12 +212,19 @@ export default function KycProviderPage() {
           id: loadingToast,
         });
       } else {
+        await saveStoredOnchainIdentity({
+          walletAddress: selectedApp.walletAddress,
+          onchainIdAddress,
+        }).catch((error) => {
+          console.error("Failed to store existing OnChainID:", error);
+        });
+
         toast.loading("Using existing OnChainID...", { id: loadingToast });
       }
 
       const expiresAt = Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60;
 
-      for (const topic of topicsToIssue) {
+      for (const topic of authorizedTopics) {
         toast.loading(`Adding claim topic ${topic}...`, { id: loadingToast });
         await trexClient.addClaim(
           onchainIdAddress,
@@ -216,6 +232,48 @@ export default function KycProviderPage() {
           `CLAIM_${topic}_APPROVED_${Date.now()}`,
           expiresAt
         );
+      }
+
+      if (remainingTopics.length > 0) {
+        const trustedIssuers = tokenTir
+          ? await trexClient
+              .getTrustedIssuers(tokenTir)
+              .then((response) => response.issuers || [])
+              .catch(() => [])
+          : [];
+        const nextIssuer =
+          trustedIssuers.find(
+            (issuer) =>
+              issuer.issuer.toLowerCase() !== address.toLowerCase() &&
+              remainingTopics.some((topic) => issuer.topics.includes(topic)),
+          ) || null;
+
+        await updateKycApplication(selectedApp.id, {
+          status: "PENDING",
+          missingTopics: remainingTopics,
+          assignedIssuerWallet: nextIssuer?.issuer || null,
+          onchainIdAddress,
+          onchainIdCreated: true,
+          notes: `Approved topics ${authorizedTopics.join(
+            ", ",
+          )}. Remaining topics: ${remainingTopics.join(", ")}.`,
+        });
+
+        toast.success("Claims added", {
+          id: loadingToast,
+          description: nextIssuer
+            ? `Request moved to ${nextIssuer.issuer.slice(
+                0,
+                12,
+              )}... for topic ${remainingTopics.join(", ")}.`
+            : `Topic ${remainingTopics.join(
+                ", ",
+              )} still needs a trusted issuer before issuance can be queued.`,
+        });
+
+        setReviewDialogOpen(false);
+        loadApplications();
+        return;
       }
 
       const registryConfig = tokenIr
@@ -643,7 +701,7 @@ export default function KycProviderPage() {
                   <ol className="list-decimal list-inside mt-1 space-y-0.5">
                     <li>Find existing OnChainID in IR/IRS or pending database</li>
                     <li>Create OnChainID only if none exists</li>
-                    <li>Add KYC claim (topic 1) to OnchainID</li>
+                    <li>Add only the claim topics this provider is trusted for</li>
                     <li>Register identity in Identity Registry (owner only)</li>
                     <li>Investor can trade after registration</li>
                   </ol>
