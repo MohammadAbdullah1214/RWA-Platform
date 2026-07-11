@@ -5,8 +5,8 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$script_dir/query-utils.sh"
 
 compliance="${NEXT_PUBLIC_TREX_COMPLIANCE:-zig1zxwtghu2t98z7dryecjxmlqr75rus7sjzvcyz9hhlcs6vwdcn4nsx96gkg}"
-from_addr="${ADDRESS_INVESTOR:-${NEXT_PUBLIC_INVESTOR:-zig1rtrnuyh5s3y367az3600sy4ujheyccq70vjps2}}"
-to_addr="${ADDRESS_PLATFORM_OWNER:-${NEXT_PUBLIC_PLATFORM_OWNER:-zig1rtrnuyh5s3y367az3600sy4ujheyccq70vjps2}}"
+from_addr="${ADDRESS_INVESTOR:-${NEXT_PUBLIC_INVESTOR:?Set ADDRESS_INVESTOR or NEXT_PUBLIC_INVESTOR}}"
+to_addr="${ADDRESS_PLATFORM_OWNER:-${NEXT_PUBLIC_PLATFORM_OWNER:?Set ADDRESS_PLATFORM_OWNER or NEXT_PUBLIC_PLATFORM_OWNER}}"
 amount="${TEST_AMOUNT:-1}"
 
 # token used for compliance can_transfer

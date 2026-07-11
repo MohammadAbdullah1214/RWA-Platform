@@ -374,9 +374,23 @@ export interface CanTransferResponse {
 
 export interface ComplianceConfigResponse {
   owner: string;
-  identity_registry?: string;
-  allowed_countries?: string[];
+  identity_registry?: string | null;
+  allowed_countries?: string[] | null;
   module_count?: number;
+  token?: string | null;
+}
+
+export interface ComplianceModuleInfo {
+  address: string;
+  name: string;
+}
+
+export interface ComplianceModulesResponse {
+  modules: ComplianceModuleInfo[];
+}
+
+export interface ComplianceModuleInfoResponse {
+  info?: ComplianceModuleInfo | null;
 }
 
 export interface ComplianceQueryMsg {
@@ -387,18 +401,69 @@ export interface ComplianceQueryMsg {
     amount: string;
   };
   config?: {};
+  modules?: {};
+  module_info?: { module: string };
 }
 
 export interface ComplianceExecuteMsg {
   transferred?: { from: string; to: string; amount: string };
-  set_per_address_limit?: { address: string; limit?: string };
-  set_allowed_countries?: { countries?: string[] };
-  set_identity_registry?: { addr?: string };
+  created?: { to: string; amount: string };
+  destroyed?: { from: string; amount: string };
+  set_per_address_limit?: { address: string; limit?: string | null };
+  set_allowed_countries?: { countries?: string[] | null };
+  set_identity_registry?: { addr?: string | null };
+  add_module?: { module: string; name: string };
+  remove_module?: { module: string };
+  set_token?: { addr?: string | null };
+  update_owner?: { owner: string };
 }
 
 export interface ComplianceInstantiateMsg {
   owner: string;
-  token: string;
+  token?: string | null;
+  identity_registry?: string | null;
+}
+
+export type ComplianceModuleType =
+  | 'max_balance_module'
+  | 'max_holders_module'
+  | 'time_lock_module'
+  | 'transfer_window_module'
+  | 'conditional_transfer_module';
+
+export interface ModuleInfoResponse {
+  name: ComplianceModuleType;
+  description?: string | null;
+  version: string;
+}
+
+export interface MaxBalanceModuleInstantiateMsg {
+  owner: string;
+  compliance_hub: string;
+  max_balance?: string | null;
+}
+
+export interface MaxHoldersModuleInstantiateMsg {
+  owner: string;
+  compliance_hub: string;
+  max_holders?: number | null;
+}
+
+export interface TimeLockModuleInstantiateMsg {
+  owner: string;
+  compliance_hub: string;
+  unlock_time?: number | null;
+}
+
+export interface TransferWindowModuleInstantiateMsg {
+  owner: string;
+  compliance_hub: string;
+  open: boolean;
+}
+
+export interface ConditionalTransferModuleInstantiateMsg {
+  owner: string;
+  compliance_hub: string;
 }
 
 // ========================================

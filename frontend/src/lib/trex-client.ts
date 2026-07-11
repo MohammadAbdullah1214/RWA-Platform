@@ -25,6 +25,8 @@ import type {
   CTRExecuteMsg,
   RequiredTopicsResponse,
   ComplianceConfigResponse,
+  ComplianceModuleType,
+  ComplianceModulesResponse,
   OIDQueryMsg,
   OIDExecuteMsg,
   ClaimResponse,
@@ -32,9 +34,15 @@ import type {
   CanTransferResponse,
   ComplianceQueryMsg,
   ComplianceExecuteMsg,
+  ConditionalTransferModuleInstantiateMsg,
   Coin,
+  MaxBalanceModuleInstantiateMsg,
+  MaxHoldersModuleInstantiateMsg,
+  ModuleInfoResponse,
   OIDInstantiateMsg,
+  TimeLockModuleInstantiateMsg,
   TrexToken,
+  TransferWindowModuleInstantiateMsg,
   UserIdentity,
   TrexCompliance,
   FactoryConfig,
@@ -396,6 +404,162 @@ export class TrexClient {
       'auto'
     );
     return result.transactionHash;
+  }
+
+  async getComplianceConfigAt(complianceAddr: string): Promise<ComplianceConfigResponse> {
+    const query: ComplianceQueryMsg = { config: {} };
+    return await this.querySmartCached<ComplianceConfigResponse>(
+      complianceAddr,
+      query
+    );
+  }
+
+  async getComplianceModulesAt(complianceAddr: string): Promise<ComplianceModulesResponse> {
+    const query: ComplianceQueryMsg = { modules: {} };
+    return await this.querySmartCached<ComplianceModulesResponse>(
+      complianceAddr,
+      query
+    );
+  }
+
+  async addComplianceModuleAt(
+    complianceAddr: string,
+    module: string,
+    name: string
+  ): Promise<string> {
+    this.ensureSigner();
+    const msg: ComplianceExecuteMsg = { add_module: { module, name } };
+    const result = await (this.client as SigningCosmWasmClient).execute(
+      this.walletAddress!,
+      complianceAddr,
+      msg,
+      'auto'
+    );
+    return result.transactionHash;
+  }
+
+  async removeComplianceModuleAt(
+    complianceAddr: string,
+    module: string
+  ): Promise<string> {
+    this.ensureSigner();
+    const msg: ComplianceExecuteMsg = { remove_module: { module } };
+    const result = await (this.client as SigningCosmWasmClient).execute(
+      this.walletAddress!,
+      complianceAddr,
+      msg,
+      'auto'
+    );
+    return result.transactionHash;
+  }
+
+  async setComplianceTokenAt(
+    complianceAddr: string,
+    tokenAddr?: string
+  ): Promise<string> {
+    this.ensureSigner();
+    const msg: ComplianceExecuteMsg = { set_token: { addr: tokenAddr } };
+    const result = await (this.client as SigningCosmWasmClient).execute(
+      this.walletAddress!,
+      complianceAddr,
+      msg,
+      'auto'
+    );
+    return result.transactionHash;
+  }
+
+  async getComplianceModuleInfoAt(
+    moduleAddr: string
+  ): Promise<ModuleInfoResponse> {
+    return await this.querySmartCached<ModuleInfoResponse>(moduleAddr, {
+      module_info: {},
+    });
+  }
+
+  async getComplianceModuleTypeAt(
+    moduleAddr: string
+  ): Promise<ComplianceModuleType> {
+    const info = await this.getComplianceModuleInfoAt(moduleAddr);
+    return info.name;
+  }
+
+  async deployMaxBalanceModule(
+    complianceHub: string,
+    config: { owner?: string; max_balance?: string | null }
+  ): Promise<string> {
+    const msg: MaxBalanceModuleInstantiateMsg = {
+      owner: config.owner || this.requireWalletAddress(),
+      compliance_hub: complianceHub,
+      max_balance: config.max_balance ?? null,
+    };
+    return await this.instantiateContract(
+      TREX_CONTRACTS.maxBalanceModuleCodeId,
+      msg,
+      this.buildModuleLabel('MaxBalance', complianceHub)
+    );
+  }
+
+  async deployMaxHoldersModule(
+    complianceHub: string,
+    config: { owner?: string; max_holders?: number | null }
+  ): Promise<string> {
+    const msg: MaxHoldersModuleInstantiateMsg = {
+      owner: config.owner || this.requireWalletAddress(),
+      compliance_hub: complianceHub,
+      max_holders: config.max_holders ?? null,
+    };
+    return await this.instantiateContract(
+      TREX_CONTRACTS.maxHoldersModuleCodeId,
+      msg,
+      this.buildModuleLabel('MaxHolders', complianceHub)
+    );
+  }
+
+  async deployTimeLockModule(
+    complianceHub: string,
+    config: { owner?: string; unlock_time?: number | null }
+  ): Promise<string> {
+    const msg: TimeLockModuleInstantiateMsg = {
+      owner: config.owner || this.requireWalletAddress(),
+      compliance_hub: complianceHub,
+      unlock_time: config.unlock_time ?? null,
+    };
+    return await this.instantiateContract(
+      TREX_CONTRACTS.timeLockModuleCodeId,
+      msg,
+      this.buildModuleLabel('TimeLock', complianceHub)
+    );
+  }
+
+  async deployTransferWindowModule(
+    complianceHub: string,
+    config: { owner?: string; open: boolean }
+  ): Promise<string> {
+    const msg: TransferWindowModuleInstantiateMsg = {
+      owner: config.owner || this.requireWalletAddress(),
+      compliance_hub: complianceHub,
+      open: config.open,
+    };
+    return await this.instantiateContract(
+      TREX_CONTRACTS.transferWindowModuleCodeId,
+      msg,
+      this.buildModuleLabel('TransferWindow', complianceHub)
+    );
+  }
+
+  async deployConditionalTransferModule(
+    complianceHub: string,
+    config: { owner?: string }
+  ): Promise<string> {
+    const msg: ConditionalTransferModuleInstantiateMsg = {
+      owner: config.owner || this.requireWalletAddress(),
+      compliance_hub: complianceHub,
+    };
+    return await this.instantiateContract(
+      TREX_CONTRACTS.conditionalTransferModuleCodeId,
+      msg,
+      this.buildModuleLabel('ConditionalTransfer', complianceHub)
+    );
   }
 
   // ========================================
@@ -1361,6 +1525,33 @@ export class TrexClient {
     return this.walletAddress !== undefined && 'execute' in this.client;
   }
 
+  private requireWalletAddress(): string {
+    if (!this.walletAddress) {
+      throw new Error('Wallet address is not available.');
+    }
+    return this.walletAddress;
+  }
+
+  private buildModuleLabel(prefix: string, complianceHub: string): string {
+    return `${prefix}-${complianceHub.slice(-6)}`;
+  }
+
+  private async instantiateContract<T>(
+    codeId: number,
+    msg: T,
+    label: string
+  ): Promise<string> {
+    this.ensureSigner();
+    const result = await (this.client as SigningCosmWasmClient).instantiate(
+      this.walletAddress!,
+      codeId,
+      msg,
+      label,
+      'auto'
+    );
+    return result.contractAddress;
+  }
+
   /**
    * Ensure the client has signing capabilities
    */
@@ -1445,6 +1636,82 @@ export class TrexClient {
     );
   }
 
+  async bindIdentityRegistryToIRS(
+    irsAddress: string,
+    irAddress: string
+  ): Promise<string> {
+    this.ensureSigner();
+    const result = await (this.client as SigningCosmWasmClient).execute(
+      this.walletAddress!,
+      irsAddress,
+      { bind_identity_registry: { registry: irAddress } },
+      'auto'
+    );
+    return result.transactionHash;
+  }
+
+  async getLinkedRegistries(irsAddress: string): Promise<string[]> {
+    const response = await this.querySmartCached<{
+      data?: { registries: string[] };
+      registries?: string[];
+    }>(irsAddress, { linked_registries: {} });
+    return response.data?.registries || response.registries || [];
+  }
+
+  async getComplianceConfigForAsset(
+    assetId: number
+  ): Promise<ComplianceConfigResponse> {
+    const tokenInfo = await this.getTokenByAssetId(assetId);
+    if (!tokenInfo.compliance) {
+      throw new Error(`Compliance contract not found for asset ${assetId}`);
+    }
+    return await this.getComplianceConfigAt(tokenInfo.compliance);
+  }
+
+  async getComplianceModulesForAsset(
+    assetId: number
+  ): Promise<ComplianceModulesResponse> {
+    const tokenInfo = await this.getTokenByAssetId(assetId);
+    if (!tokenInfo.compliance) {
+      throw new Error(`Compliance contract not found for asset ${assetId}`);
+    }
+    return await this.getComplianceModulesAt(tokenInfo.compliance);
+  }
+
+  async addComplianceModuleForAsset(
+    assetId: number,
+    module: string,
+    name: string
+  ): Promise<string> {
+    const tokenInfo = await this.getTokenByAssetId(assetId);
+    if (!tokenInfo.compliance) {
+      throw new Error(`Compliance contract not found for asset ${assetId}`);
+    }
+    return await this.addComplianceModuleAt(tokenInfo.compliance, module, name);
+  }
+
+  async removeComplianceModuleForAsset(
+    assetId: number,
+    module: string
+  ): Promise<string> {
+    const tokenInfo = await this.getTokenByAssetId(assetId);
+    if (!tokenInfo.compliance) {
+      throw new Error(`Compliance contract not found for asset ${assetId}`);
+    }
+    return await this.removeComplianceModuleAt(tokenInfo.compliance, module);
+  }
+
+  async bindComplianceTokenForAsset(assetId: number): Promise<string> {
+    const tokenInfo = await this.getTokenByAssetId(assetId);
+    if (!tokenInfo.compliance || !tokenInfo.contract_address) {
+      throw new Error(`Token/compliance contract not found for asset ${assetId}`);
+    }
+    return await this.setComplianceTokenAt(
+      tokenInfo.compliance,
+      tokenInfo.contract_address
+    );
+  }
+
   async getTokenRegistryContext(
     tokenContract: string,
     knownAssetId?: number
@@ -1526,6 +1793,9 @@ export class TrexClient {
    */
   async createAssetToken(params: CreateAssetParams): Promise<{ assetId: number; tokenContract: string; txHash: string }> {
     this.ensureSigner();
+    if (!params.claimDetails) {
+      throw new Error('Factory token creation requires claim details.');
+    }
 
     const tokenName = params.tokenName || params.name;
     const tokenSymbol = params.tokenSymbol || params.referenceId.toUpperCase();
@@ -1550,14 +1820,10 @@ export class TrexClient {
         description: params.description,
         legal_owner: params.legalOwner,
         metadata: metadataString,
-        initial_supply: '0',
-        initial_holder: this.walletAddress!,
-        minting_cap: params.mintingCap || "1000000000",
-        claim_details: params.claimDetails || {
-          claim_topics: [1, 2],
-          issuers: [params.legalOwner],
-          issuer_claims: [[1, 2]],
-        },
+        initial_supply: params.initialSupply || '0',
+        initial_holder: params.initialHolder || params.legalOwner,
+        minting_cap: params.mintingCap || String(params.underlyingValue),
+        claim_details: params.claimDetails,
       },
     };
 
@@ -1674,6 +1940,8 @@ export interface CreateAssetParams {
   underlyingValue: number;
   currency?: string;
   additionalMetadata?: Record<string, any>;
+  initialSupply?: string;
+  initialHolder?: string;
   mintingCap?: string;
   claimDetails?: {
     claim_topics: number[];

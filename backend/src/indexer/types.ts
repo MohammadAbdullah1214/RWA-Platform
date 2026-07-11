@@ -8,6 +8,28 @@ export interface FactoryTokenInfo {
   legal_owner: string;
   metadata?: string;
   deployed_at: number;
+  identity_registry?: string;
+  trusted_issuers_registry?: string;
+  claim_topics_registry?: string;
+  compliance?: string;
+}
+
+export interface ComplianceModuleInfo {
+  address: string;
+  name: string;
+}
+
+export interface ComplianceModulesResponse {
+  modules?: ComplianceModuleInfo[];
+}
+
+export interface TrustedIssuerInfo {
+  issuer: string;
+  topics: number[];
+}
+
+export interface TrustedIssuersResponse {
+  issuers?: TrustedIssuerInfo[];
 }
 
 export interface TokenInfoResponse {

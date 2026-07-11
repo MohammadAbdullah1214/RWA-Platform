@@ -36,6 +36,15 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_ZIGCHAIN_CHAIN_ID:
       process.env.NEXT_PUBLIC_ZIGCHAIN_CHAIN_ID || "zig-test-2",
     NEXT_PUBLIC_CONTRACT_ADDRESS: process.env.NEXT_PUBLIC_CONTRACT_ADDRESS,
+    NEXT_PUBLIC_PLATFORM_OWNER:
+      process.env.NEXT_PUBLIC_PLATFORM_OWNER ||
+      process.env.ADDRESS_PLATFORM_OWNER,
+    NEXT_PUBLIC_TREX_FACTORY:
+      process.env.NEXT_PUBLIC_TREX_FACTORY ||
+      process.env.NEXT_PUBLIC_FACTORY_ADDRESS,
+    NEXT_PUBLIC_KYC_ISSUER:
+      process.env.NEXT_PUBLIC_KYC_ISSUER || process.env.ADDRESS_KYC_ISSUER,
+    NEXT_PUBLIC_IRS_ADDRESS: process.env.NEXT_PUBLIC_IRS_ADDRESS,
     NEXT_PUBLIC_SITE_URL:
       process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   },

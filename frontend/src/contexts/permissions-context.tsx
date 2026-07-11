@@ -95,7 +95,12 @@ export function PermissionsProvider({ children }: { children: ReactNode }) {
       try {
         const normalizedWallet = walletAddress.toLowerCase();
         const contractToCheck = TREX_CONTRACTS.token;
-        const cacheKey = `permissions:${normalizedWallet}:${contractToCheck}`;
+        const cacheKey = [
+          "permissions",
+          normalizedWallet,
+          TREX_CONTRACTS.factory,
+          contractToCheck,
+        ].join(":");
 
         const result = await queryCache.query(
           cacheKey,

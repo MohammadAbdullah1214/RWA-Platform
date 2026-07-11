@@ -31,6 +31,14 @@ const parseRequiredCodeId = (name: string, value?: string) => {
   return codeId;
 };
 
+const parseRequiredAddress = (name: string, value?: string) => {
+  const address = value?.trim();
+  if (!address) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return address;
+};
+
 // ZigChain Testnet Configuration
 export const ZIGCHAIN_TESTNET: ZigChainConfig = {
   rpcEndpoint: getAbsoluteRpcUrl(process.env.NEXT_PUBLIC_ZIGCHAIN_RPC),
@@ -83,6 +91,19 @@ const defaultTokens = [
     "zig1534ffnjjgdtthasgwgxtlhtjgvajrwr826tul5wqff4gkppd2lmqj248qj",
 ].filter(Boolean);
 const tokenList = envTokenList.length > 0 ? envTokenList : defaultTokens;
+const platformOwnerWallet = parseRequiredAddress(
+  "NEXT_PUBLIC_PLATFORM_OWNER",
+  process.env.NEXT_PUBLIC_PLATFORM_OWNER,
+);
+const factoryContract = parseRequiredAddress(
+  "NEXT_PUBLIC_TREX_FACTORY or NEXT_PUBLIC_FACTORY_ADDRESS",
+  process.env.NEXT_PUBLIC_TREX_FACTORY ||
+    process.env.NEXT_PUBLIC_FACTORY_ADDRESS,
+);
+const identityRegistryStorage = parseRequiredAddress(
+  "NEXT_PUBLIC_IRS_ADDRESS",
+  process.env.NEXT_PUBLIC_IRS_ADDRESS,
+);
 
 export const TREX_CONTRACTS = {
   // Default token (used as fallback when a specific token is not selected)
@@ -123,33 +144,52 @@ export const TREX_CONTRACTS = {
 
   // TREX Factory (Code 1599) - Multi-token architecture for per-asset tokens
   // Creates separate CW3643 token contract per asset with shared compliance
-  factory:
-    process.env.NEXT_PUBLIC_TREX_FACTORY ||
-    "zig14f2w4p9gdgkdh66qg55cs6mlf0ya9grl7uytnc4aw8wz8keh6g9q6sxd7k",
+  factory: factoryContract,
+  irs: identityRegistryStorage,
+  compliancePatchedCodeId: parseRequiredCodeId(
+    "NEXT_PUBLIC_COMPLIANCE_PATCHED_CODE_ID",
+    process.env.NEXT_PUBLIC_COMPLIANCE_PATCHED_CODE_ID,
+  ),
+  maxBalanceModuleCodeId: parseRequiredCodeId(
+    "NEXT_PUBLIC_MAX_BALANCE_MODULE_CODE_ID",
+    process.env.NEXT_PUBLIC_MAX_BALANCE_MODULE_CODE_ID,
+  ),
+  maxHoldersModuleCodeId: parseRequiredCodeId(
+    "NEXT_PUBLIC_MAX_HOLDERS_MODULE_CODE_ID",
+    process.env.NEXT_PUBLIC_MAX_HOLDERS_MODULE_CODE_ID,
+  ),
+  timeLockModuleCodeId: parseRequiredCodeId(
+    "NEXT_PUBLIC_TIME_LOCK_MODULE_CODE_ID",
+    process.env.NEXT_PUBLIC_TIME_LOCK_MODULE_CODE_ID,
+  ),
+  transferWindowModuleCodeId: parseRequiredCodeId(
+    "NEXT_PUBLIC_TRANSFER_WINDOW_MODULE_CODE_ID",
+    process.env.NEXT_PUBLIC_TRANSFER_WINDOW_MODULE_CODE_ID,
+  ),
+  conditionalTransferModuleCodeId: parseRequiredCodeId(
+    "NEXT_PUBLIC_CONDITIONAL_TRANSFER_MODULE_CODE_ID",
+    process.env.NEXT_PUBLIC_CONDITIONAL_TRANSFER_MODULE_CODE_ID,
+  ),
 };
 
 // Example OnChainID instances (for testing/demo)
 export const EXAMPLE_IDENTITIES = {
   issuer:
-    process.env.NEXT_PUBLIC_ISSUER_IDENTITY ||
-    "zig1nuvq66l5yj9tnjs00ns9k2xgda2h62lcaaqazdewx0xt7agfw7xq5x492s",
+    process.env.NEXT_PUBLIC_ISSUER_IDENTITY,
   investor:
-    process.env.NEXT_PUBLIC_INVESTOR_IDENTITY ||
-    "zig1xdn3yevwn4txsfswjh2lnk8mu7srgaamgc8rd5nsq9gkvw3nxj9snhqhnd",
+    process.env.NEXT_PUBLIC_INVESTOR_IDENTITY
 };
 
 // Known contract owners (for authorization reference and troubleshooting)
 export const CONTRACT_OWNERS = {
   // Platform owner/admin of core contracts
-  admin: "zig1rtrnuyh5s3y367az3600sy4ujheyccq70vjps2",
-  adminName: "mywallet_recovered",
+  admin: platformOwnerWallet,
+  adminName: "platform_owner",
 };
 
 // Known role wallets for this deployment (optional UI hints)
 export const ROLE_WALLETS = {
-  platformOwner:
-    process.env.NEXT_PUBLIC_PLATFORM_OWNER ||
-    "zig1rtrnuyh5s3y367az3600sy4ujheyccq70vjps2",
+  platformOwner: platformOwnerWallet,
   /** @deprecated Do not use in transaction logic. Replaced by user input. */
   kycIssuer:
     process.env.NEXT_PUBLIC_KYC_ISSUER ||

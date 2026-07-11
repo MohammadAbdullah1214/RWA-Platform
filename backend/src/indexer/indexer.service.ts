@@ -1,13 +1,16 @@
 import { Injectable } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { ChainClient } from "./chain-client";
 import { getIndexerConfig } from "./indexer.config";
 import type {
+  ComplianceModulesResponse,
   FactoryTokenInfo,
   TokenAssetInfo,
   TokenInfoResponse,
   RolesResponse,
   RedemptionRequestResponse,
+  TrustedIssuersResponse,
 } from "./types";
 
 @Injectable()
@@ -88,6 +91,19 @@ export class IndexerService {
       const metadata = token.metadata
         ? this.safeParseJson(token.metadata)
         : null;
+      const complianceModules = await this.fetchComplianceModules(
+        token.compliance
+      );
+      const trustedIssuers = await this.fetchTrustedIssuers(
+        token.trusted_issuers_registry
+      );
+      const registryContext = {
+        identityRegistry: token.identity_registry || null,
+        trustedIssuersRegistry: token.trusted_issuers_registry || null,
+        claimTopicsRegistry: token.claim_topics_registry || null,
+        complianceContract: token.compliance || null,
+        complianceModules: complianceModules as unknown as Prisma.InputJsonValue,
+      };
       await this.prisma.asset.upsert({
         where: { tokenContract: token.contract_address },
         update: {
@@ -96,8 +112,8 @@ export class IndexerService {
           name: token.name,
           symbol: token.symbol,
           description: token.description,
-          issuerWallet: token.legal_owner,
           legalOwner: token.legal_owner,
+          ...registryContext,
           metadata,
           deployedAt: new Date(token.deployed_at * 1000),
         },
@@ -108,13 +124,59 @@ export class IndexerService {
           name: token.name,
           symbol: token.symbol,
           description: token.description,
-          issuerWallet: token.legal_owner,
           legalOwner: token.legal_owner,
+          ...registryContext,
           metadata,
           deployedAt: new Date(token.deployed_at * 1000),
         },
       });
+      await this.updateAssetTrustedIssuers(token.contract_address, trustedIssuers);
     }
+  }
+
+  private async fetchComplianceModules(compliance?: string | null) {
+    if (!compliance) return [];
+
+    const response = await this.client
+      .querySmart<ComplianceModulesResponse>(compliance, { modules: {} })
+      .catch((error) => {
+        console.warn(
+          `[Indexer] Failed to fetch compliance modules for ${compliance}: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        );
+        return null;
+      });
+
+    return response?.modules || [];
+  }
+
+  private async fetchTrustedIssuers(tir?: string | null) {
+    if (!tir) return [];
+
+    const response = await this.client
+      .querySmart<TrustedIssuersResponse>(tir, { all_issuers: {} })
+      .catch((error) => {
+        console.warn(
+          `[Indexer] Failed to fetch trusted issuers for ${tir}: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        );
+        return null;
+      });
+
+    return response?.issuers || [];
+  }
+
+  private async updateAssetTrustedIssuers(
+    tokenContract: string,
+    trustedIssuers: unknown
+  ) {
+    await this.prisma.$executeRaw`
+      UPDATE "Asset"
+      SET "trustedIssuers" = ${JSON.stringify(trustedIssuers)}::jsonb
+      WHERE "tokenContract" = ${tokenContract}
+    `;
   }
 
   private async syncToken(tokenContract: string, position: number, total: number) {
@@ -148,13 +210,7 @@ export class IndexerService {
       .catch(() => null);
 
     if (roles) {
-      await this.prisma.asset.updateMany({
-        where: { tokenContract },
-        data: {
-          issuerWallet: roles.issuer,
-          legalOwner: roles.owner,
-        },
-      });
+      await this.updateAssetTokenRoles(tokenContract, roles);
     }
 
     const assets = await this.scanTokenAssets(tokenContract);
@@ -297,6 +353,20 @@ export class IndexerService {
     console.log(
       `[Indexer] Token ${position}/${total}: synced ${walletAddresses.length} wallet balances`
     );
+  }
+
+  private async updateAssetTokenRoles(
+    tokenContract: string,
+    roles: RolesResponse
+  ) {
+    await this.prisma.$executeRaw`
+      UPDATE "Asset"
+      SET
+        "issuerWallet" = ${roles.issuer},
+        "tokenOwner" = ${roles.owner},
+        "tokenController" = ${roles.controller}
+      WHERE "tokenContract" = ${tokenContract}
+    `;
   }
 
   private async scanTokenAssets(tokenContract: string) {

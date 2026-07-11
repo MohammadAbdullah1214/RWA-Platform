@@ -1,3 +1,16 @@
+const requirePublicAddress = (name: string, value?: string) => {
+  const address = value?.trim();
+  if (!address) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return address;
+};
+
+const PLATFORM_OWNER_ADDRESS = requirePublicAddress(
+  'NEXT_PUBLIC_PLATFORM_OWNER',
+  process.env.NEXT_PUBLIC_PLATFORM_OWNER,
+);
+
 /**
  * Smart Contract Configuration
  * Fresh redeploy: 2026-07-11 (v2), superseding the 2026-07-10 deployment.
@@ -83,7 +96,7 @@ export const CODE_IDS = {
 // Platform Roles and Addresses
 export const PLATFORM_ROLES = {
   OWNER: {
-    address: 'zig1staghsausa8tee05uelp8cjklv2qpuke5gmna6',
+    address: PLATFORM_OWNER_ADDRESS,
     role: 'Platform Owner',
     permissions: ['deploy_contracts', 'manage_factory', 'manage_irs'],
   },

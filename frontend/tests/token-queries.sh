@@ -16,8 +16,8 @@ else
   )
 fi
 
-investor_addr="${ADDRESS_INVESTOR:-${NEXT_PUBLIC_INVESTOR:-zig1rtrnuyh5s3y367az3600sy4ujheyccq70vjps2}}"
-spender_addr="${ADDRESS_PLATFORM_OWNER:-${NEXT_PUBLIC_PLATFORM_OWNER:-zig1rtrnuyh5s3y367az3600sy4ujheyccq70vjps2}}"
+investor_addr="${ADDRESS_INVESTOR:-${NEXT_PUBLIC_INVESTOR:?Set ADDRESS_INVESTOR or NEXT_PUBLIC_INVESTOR}}"
+spender_addr="${ADDRESS_PLATFORM_OWNER:-${NEXT_PUBLIC_PLATFORM_OWNER:?Set ADDRESS_PLATFORM_OWNER or NEXT_PUBLIC_PLATFORM_OWNER}}"
 asset_id="${ASSET_ID:-1}"
 
 for token in "${token_contracts[@]}"; do

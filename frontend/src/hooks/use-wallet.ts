@@ -131,7 +131,12 @@ export function useWallet() {
             // Fire-and-forget prefetch to reduce page loading delays
             const normalizedWallet = chainAddress.toLowerCase();
             const identityKey = `identity:${normalizedWallet}`;
-            const permissionsKey = `permissions:${normalizedWallet}:${TREX_CONTRACTS.token}`;
+            const permissionsKey = [
+              'permissions',
+              normalizedWallet,
+              TREX_CONTRACTS.factory,
+              TREX_CONTRACTS.token,
+            ].join(':');
             queryCache
               .query(identityKey, () => client.getUserIdentity(chainAddress), 20_000)
               .catch(() => null);

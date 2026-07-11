@@ -22,10 +22,11 @@ import {
   Building2,
   DollarSign,
   FileText,
-  MapPin,
   Shield,
   CheckCircle,
   AlertCircle,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,15 +48,24 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useAssetsContext } from "@/contexts/assets-context";
 import { useWallet } from "@/hooks/use-wallet";
 import { useIdentity } from "@/hooks/use-identity";
 
 import { toast } from "sonner";
-import { IssuanceRequest } from "@/types/rwa";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ROLE_WALLETS, TREX_CONTRACTS } from "@/lib/zigchain-config";
+import {
+  MODULE_TYPE_OPTIONS,
+  getAutoModuleName,
+  toOptionalNonNegativeInteger,
+  toOptionalString,
+} from "@/lib/compliance-module-options";
+import type {
+  ComplianceModuleInfo,
+  ComplianceModuleType,
+  TokenInfoFromFactory,
+} from "@/types/trex-contracts";
 
 // Form validation schema
 const issuanceSchema = z.object({
@@ -89,7 +99,6 @@ const issuanceSchema = z.object({
     jurisdiction: z
       .array(z.string())
       .min(1, "Select at least one jurisdiction"),
-    trustedKycProvider: z.string().min(1, "KYC Provider wallet address is required"),
   }),
   tokenDetails: z.object({
     tokenName: z.string().min(3, "Token name must be at least 3 characters"),
@@ -99,9 +108,9 @@ const issuanceSchema = z.object({
       .max(6, "Token symbol must be at most 6 characters"),
     decimals: z.number().min(0).max(18).default(6),
     initialPrice: z.number().min(0.01, "Price must be at least $0.01"),
-    owner: z.string().min(1, "Token owner wallet is required"),
+    initialSupply: z.number().min(0).default(0),
+    initialHolder: z.string().optional(),
     issuer: z.string().min(1, "Minting issuer wallet is required"),
-    controller: z.string().min(1, "Approval controller wallet is required"),
   }),
   documents: z.array(z.any()).min(1, "At least one document is required"),
 });
@@ -117,13 +126,48 @@ const jurisdictionOptions = [
   { value: "ae", label: "United Arab Emirates" },
 ];
 
+const CLAIM_TOPICS = [
+  { id: 1, key: "kycRequired", label: "KYC", description: "Know Your Customer" },
+  { id: 2, key: "amlRequired", label: "AML", description: "Anti-Money Laundering" },
+  {
+    id: 3,
+    key: "accreditedInvestorsOnly",
+    label: "Accredited",
+    description: "Accredited investor verification",
+  },
+] as const;
+
+interface ClaimIssuerInput {
+  address: string;
+  topic: string;
+}
+
+interface NewAssetModuleConfig {
+  type: ComplianceModuleType;
+  maxBalance: string;
+  maxHolders: string;
+  unlockTime: string;
+  open: boolean;
+}
+
+const createEmptyModuleConfig = (
+  type: ComplianceModuleType = "max_balance_module",
+): NewAssetModuleConfig => ({
+  type,
+  maxBalance: "",
+  maxHolders: "",
+  unlockTime: "",
+  open: true,
+});
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export function IssuanceForm() {
   const { address, trexClient } = useWallet();
   const router = useRouter();
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
-  const { issueAsset } = useAssetsContext();
   const {
     isVerified,
     hasOnchainId,
@@ -131,6 +175,12 @@ export function IssuanceForm() {
   } = useIdentity();
   const [factoryAdmin, setFactoryAdmin] = useState<string | null>(null);
   const [factoryLoading, setFactoryLoading] = useState(false);
+  const [claimIssuers, setClaimIssuers] = useState<ClaimIssuerInput[]>([
+    { address: ROLE_WALLETS.kycIssuer, topic: "1" },
+  ]);
+  const [newAssetModules, setNewAssetModules] = useState<
+    NewAssetModuleConfig[]
+  >([]);
 
   const form = useForm<IssuanceFormValues>({
     resolver: zodResolver(issuanceSchema) as any,
@@ -151,16 +201,15 @@ export function IssuanceForm() {
         amlRequired: true,
         accreditedInvestorsOnly: false,
         jurisdiction: ["us"],
-        trustedKycProvider: "",
       },
       tokenDetails: {
         tokenName: "",
         tokenSymbol: "",
         decimals: 6,
         initialPrice: 1.0,
-        owner: "",
+        initialSupply: 0,
+        initialHolder: "",
         issuer: "",
-        controller: "",
       },
       documents: [],
     },
@@ -192,15 +241,11 @@ export function IssuanceForm() {
       }
 
       if (name === "assetDetails.legalOwner" && legalOwner) {
-        const currentOwner = form.getValues("tokenDetails.owner");
         const currentIssuer = form.getValues("tokenDetails.issuer");
-        const currentController = form.getValues("tokenDetails.controller");
+        const currentInitialHolder = form.getValues("tokenDetails.initialHolder");
 
-        if (!currentOwner) form.setValue("tokenDetails.owner", legalOwner);
         if (!currentIssuer) form.setValue("tokenDetails.issuer", legalOwner);
-        if (!currentController) {
-          form.setValue("tokenDetails.controller", legalOwner);
-        }
+        if (!currentInitialHolder) form.setValue("tokenDetails.initialHolder", legalOwner);
       }
     });
 
@@ -260,7 +305,268 @@ export function IssuanceForm() {
     form.setValue("documents", newFiles);
   };
 
+  const getRequiredClaimTopics = (data: IssuanceFormValues) =>
+    CLAIM_TOPICS.filter((topic) => data.complianceRequirements[topic.key])
+      .map((topic) => topic.id);
+
+  const buildClaimDetails = (requiredTopics: number[]) => {
+    const issuerTopics = new Map<string, Set<number>>();
+
+    for (const row of claimIssuers) {
+      const issuer = row.address.trim().toLowerCase();
+      if (!issuer && !row.topic.trim()) continue;
+
+      const topic = Number(row.topic);
+      if (!issuer || !Number.isInteger(topic) || topic <= 0) {
+        throw new Error("Each trusted issuer row needs a wallet and topic number.");
+      }
+
+      if (!issuerTopics.has(issuer)) issuerTopics.set(issuer, new Set());
+      issuerTopics.get(issuer)!.add(topic);
+    }
+
+    if (issuerTopics.size === 0) {
+      throw new Error("Add at least one trusted claim issuer.");
+    }
+
+    const issuers = [...issuerTopics.keys()];
+    const issuer_claims = issuers.map((issuer) => [
+      ...issuerTopics.get(issuer)!,
+    ]);
+
+    return {
+      claimDetails: {
+        claim_topics: requiredTopics,
+        issuers,
+        issuer_claims,
+      },
+      trustedIssuers: issuers.map((issuer, index) => ({
+        issuer,
+        topics: issuer_claims[index],
+      })),
+    };
+  };
+
+  const updateClaimIssuer = (
+    index: number,
+    field: keyof ClaimIssuerInput,
+    value: string,
+  ) => {
+    setClaimIssuers((current) =>
+      current.map((row, rowIndex) =>
+        rowIndex === index ? { ...row, [field]: value } : row,
+      ),
+    );
+  };
+
+  const updateModuleConfig = (
+    index: number,
+    updates: Partial<NewAssetModuleConfig>,
+  ) => {
+    setNewAssetModules((current) =>
+      current.map((module, moduleIndex) =>
+        moduleIndex === index ? { ...module, ...updates } : module,
+      ),
+    );
+  };
+
+  const deployModule = async (
+    complianceHub: string,
+    module: NewAssetModuleConfig,
+  ) => {
+    if (!trexClient) throw new Error("Wallet client is not connected.");
+
+    switch (module.type) {
+      case "max_balance_module":
+        return await trexClient.deployMaxBalanceModule(complianceHub, {
+          max_balance: toOptionalString(module.maxBalance),
+        });
+      case "max_holders_module":
+        return await trexClient.deployMaxHoldersModule(complianceHub, {
+          max_holders: toOptionalNonNegativeInteger(module.maxHolders),
+        });
+      case "time_lock_module":
+        return await trexClient.deployTimeLockModule(complianceHub, {
+          unlock_time: toOptionalNonNegativeInteger(module.unlockTime),
+        });
+      case "transfer_window_module":
+        return await trexClient.deployTransferWindowModule(complianceHub, {
+          open: module.open,
+        });
+      case "conditional_transfer_module":
+        return await trexClient.deployConditionalTransferModule(complianceHub, {});
+      default:
+        throw new Error("Unsupported compliance module type.");
+    }
+  };
+
+  const findCreatedToken = async (
+    result: { assetId: number; tokenContract: string },
+    referenceId: string,
+  ): Promise<TokenInfoFromFactory> => {
+    if (!trexClient) throw new Error("Wallet client is not connected.");
+
+    if (result.assetId > 0) {
+      try {
+        return await trexClient.getTokenByAssetId(result.assetId);
+      } catch {
+        // Fall through to list lookup; index/event propagation can lag briefly.
+      }
+    }
+
+    const tokens = await trexClient.getAllFactoryTokens(undefined, 100);
+    const matchingTokens = tokens.filter(
+      (token) => token.reference_id.toUpperCase() === referenceId.toUpperCase(),
+    );
+    const latestToken = matchingTokens.sort((a, b) => b.asset_id - a.asset_id)[0];
+    if (!latestToken) throw new Error("Created token was not found in factory list.");
+    return latestToken;
+  };
+
+  const renderComplianceModules = () => (
+    <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <FormLabel>Compliance Modules</FormLabel>
+          <p className="mt-1 text-sm text-slate-600">
+            Optional modules deployed for this token&apos;s compliance hub after
+            factory creation.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() =>
+            setNewAssetModules((current) => [
+              ...current,
+              createEmptyModuleConfig(),
+            ])
+          }
+        >
+          <Plus className="mr-2 h-4 w-4" />
+          Add Module
+        </Button>
+      </div>
+
+      {newAssetModules.length === 0 ? (
+        <p className="text-sm text-slate-500">
+          No compliance modules will be attached.
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {newAssetModules.map((module, index) => (
+            <div
+              key={index}
+              className="rounded-xl border border-slate-200 bg-white p-4"
+            >
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto]">
+                <Select
+                  value={module.type}
+                  onValueChange={(value) =>
+                    updateModuleConfig(index, {
+                      type: value as ComplianceModuleType,
+                    })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Module type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MODULE_TYPE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() =>
+                    setNewAssetModules((current) =>
+                      current.filter((_, moduleIndex) => moduleIndex !== index),
+                    )
+                  }
+                  aria-label="Remove compliance module"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <p className="mt-2 text-sm text-slate-600">
+                {
+                  MODULE_TYPE_OPTIONS.find(
+                    (option) => option.value === module.type,
+                  )?.hint
+                }
+              </p>
+
+              {module.type === "max_balance_module" && (
+                <Input
+                  className="mt-3"
+                  value={module.maxBalance}
+                  placeholder="Max token balance, blank for no cap"
+                  onChange={(event) =>
+                    updateModuleConfig(index, {
+                      maxBalance: event.target.value,
+                    })
+                  }
+                />
+              )}
+
+              {module.type === "max_holders_module" && (
+                <Input
+                  className="mt-3"
+                  value={module.maxHolders}
+                  placeholder="Max holders, blank for no cap"
+                  onChange={(event) =>
+                    updateModuleConfig(index, {
+                      maxHolders: event.target.value,
+                    })
+                  }
+                />
+              )}
+
+              {module.type === "time_lock_module" && (
+                <Input
+                  className="mt-3"
+                  value={module.unlockTime}
+                  placeholder="Unlock Unix timestamp, blank for none"
+                  onChange={(event) =>
+                    updateModuleConfig(index, {
+                      unlockTime: event.target.value,
+                    })
+                  }
+                />
+              )}
+
+              {module.type === "transfer_window_module" && (
+                <label className="mt-3 flex items-center gap-3 text-sm">
+                  <Checkbox
+                    checked={module.open}
+                    onCheckedChange={(checked) =>
+                      updateModuleConfig(index, {
+                        open: checked === true,
+                      })
+                    }
+                  />
+                  Start with transfer window open
+                </label>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
   const onSubmit = async (data: IssuanceFormValues) => {
+    if (!trexClient) {
+      toast.error("Connect your wallet before issuing a token.");
+      return;
+    }
+
     if (!isFactoryAdmin) {
       toast.error("Only the factory admin can create new tokens", {
         description: "Connect with the platform owner wallet to issue tokens.",
@@ -271,23 +577,144 @@ export function IssuanceForm() {
     setIsSubmitting(true);
 
     try {
-      const issuanceRequest: IssuanceRequest = {
-        assetDetails: data.assetDetails,
-        complianceRequirements: data.complianceRequirements,
-        tokenDetails: data.tokenDetails,
-        documents: uploadedFiles,
-      };
+      const requiredTopics = getRequiredClaimTopics(data);
+      if (requiredTopics.length === 0) {
+        throw new Error("Select at least one required claim topic.");
+      }
 
-      await issueAsset(issuanceRequest);
+      const { claimDetails, trustedIssuers } = buildClaimDetails(requiredTopics);
+      const referenceId = data.assetDetails.symbol.toUpperCase();
+      const mintingCap = String(data.assetDetails.totalSupply);
 
-      // Reset form
+      const createResult = await trexClient.createAssetToken({
+        referenceId,
+        name: data.assetDetails.name,
+        tokenName: data.tokenDetails.tokenName,
+        tokenSymbol: data.tokenDetails.tokenSymbol.toUpperCase(),
+        decimals: data.tokenDetails.decimals,
+        description: data.assetDetails.description,
+        legalOwner: data.assetDetails.legalOwner,
+        type: data.assetDetails.assetType,
+        location: data.assetDetails.location,
+        underlyingValue: data.assetDetails.underlyingValue,
+        currency: data.assetDetails.currency,
+        initialSupply: String(data.tokenDetails.initialSupply),
+        initialHolder:
+          data.tokenDetails.initialHolder?.trim() ||
+          data.assetDetails.legalOwner,
+        mintingCap,
+        claimDetails,
+        additionalMetadata: {
+          initialPrice: data.tokenDetails.initialPrice,
+          jurisdictions: data.complianceRequirements.jurisdiction,
+          requiredTopics,
+          documents: uploadedFiles.map((file) => file.name),
+        },
+      });
+
+      toast.info("Token created. Applying registry and compliance setup...");
+      await sleep(6000);
+
+      const tokenInfo = await findCreatedToken(createResult, referenceId);
+      const setupWarnings: string[] = [];
+
+      if (tokenInfo.trusted_issuers_registry) {
+        for (const trustedIssuer of trustedIssuers) {
+          try {
+            await trexClient.addTrustedIssuer(
+              trustedIssuer.issuer,
+              trustedIssuer.topics,
+              tokenInfo.trusted_issuers_registry,
+            );
+            await sleep(6000);
+          } catch (error: any) {
+            setupWarnings.push(
+              `trusted issuer ${trustedIssuer.issuer}: ${
+                error?.message || String(error)
+              }`,
+            );
+          }
+        }
+      } else {
+        setupWarnings.push("token TIR address was not returned by factory");
+      }
+
+      if (tokenInfo.identity_registry) {
+        try {
+          await trexClient.bindIdentityRegistryToIRS(
+            TREX_CONTRACTS.irs,
+            tokenInfo.identity_registry,
+          );
+          await sleep(6000);
+        } catch (error: any) {
+          setupWarnings.push(`IRS binding: ${error?.message || String(error)}`);
+        }
+      }
+
+      if (tokenInfo.contract_address && data.tokenDetails.issuer.trim()) {
+        try {
+          await trexClient.updateIssuer(
+            data.tokenDetails.issuer.trim().toLowerCase(),
+            tokenInfo.contract_address,
+          );
+          await sleep(6000);
+        } catch (error: any) {
+          setupWarnings.push(
+            `issuer role update: ${error?.message || String(error)}`,
+          );
+        }
+      }
+
+      if (tokenInfo.asset_id && tokenInfo.compliance) {
+        try {
+          await trexClient.bindComplianceTokenForAsset(tokenInfo.asset_id);
+          await sleep(6000);
+        } catch (error: any) {
+          setupWarnings.push(
+            `compliance token binding: ${error?.message || String(error)}`,
+          );
+        }
+
+        const attachedModules: ComplianceModuleInfo[] = [];
+        for (const module of newAssetModules) {
+          try {
+            const deployedAddress = await deployModule(tokenInfo.compliance, module);
+            await sleep(6000);
+            const moduleName = getAutoModuleName(module.type, attachedModules);
+            await trexClient.addComplianceModuleForAsset(
+              tokenInfo.asset_id,
+              deployedAddress,
+              moduleName,
+            );
+            attachedModules.push({ address: deployedAddress, name: moduleName });
+            await sleep(6000);
+          } catch (error: any) {
+            setupWarnings.push(
+              `${module.type}: ${error?.message || String(error)}`,
+            );
+          }
+        }
+      }
+
       form.reset();
       setUploadedFiles([]);
+      setClaimIssuers([
+        { address: ROLE_WALLETS.kycIssuer, topic: "1" },
+      ]);
+      setNewAssetModules([]);
       setCurrentStep(1);
 
-      toast.success("Asset issuance request submitted!");
-    } catch (error) {
-      toast.error("Failed to issue asset");
+      if (setupWarnings.length > 0) {
+        toast.warning("Token created with setup warnings", {
+          description: setupWarnings.slice(0, 2).join("; "),
+        });
+      } else {
+        toast.success("Token deployed and configured.");
+      }
+    } catch (error: any) {
+      toast.error("Failed to issue asset", {
+        description: error?.message || "Unknown error",
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -297,6 +724,19 @@ export function IssuanceForm() {
     // Validate current step before proceeding
     const fieldsToValidate = getStepFields(currentStep);
     form.trigger(fieldsToValidate).then((isValid) => {
+      if (isValid && currentStep === 3) {
+        try {
+          const requiredTopics = getRequiredClaimTopics(form.getValues());
+          if (requiredTopics.length === 0) {
+            throw new Error("Select at least one required claim topic.");
+          }
+          buildClaimDetails(requiredTopics);
+        } catch (error: any) {
+          toast.error(error?.message || "Complete trusted issuer setup.");
+          return;
+        }
+      }
+
       if (isValid) {
         setCurrentStep((prev) => Math.min(prev + 1, 4));
       }
@@ -407,15 +847,15 @@ export function IssuanceForm() {
         return [
           "complianceRequirements.kycRequired",
           "complianceRequirements.jurisdiction",
-          "complianceRequirements.trustedKycProvider",
         ];
       case 4:
         return [
           "tokenDetails.tokenName",
           "tokenDetails.tokenSymbol",
-          "tokenDetails.owner",
+          "tokenDetails.decimals",
+          "tokenDetails.initialSupply",
+          "tokenDetails.initialHolder",
           "tokenDetails.issuer",
-          "tokenDetails.controller",
           "tokenDetails.initialPrice",
           "documents",
         ];
@@ -730,7 +1170,7 @@ export function IssuanceForm() {
                   name="assetDetails.totalSupply"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Total Tokens</FormLabel>
+                      <FormLabel>Minting Cap</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -741,7 +1181,7 @@ export function IssuanceForm() {
                         />
                       </FormControl>
                       <FormDescription>
-                        Total number of tokens to issue
+                        Maximum token supply enforced by the token contract
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -753,7 +1193,7 @@ export function IssuanceForm() {
                   name="tokenDetails.initialPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Token Price (USD)</FormLabel>
+                      <FormLabel>Reference Price (USD)</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -764,6 +1204,10 @@ export function IssuanceForm() {
                           }
                         />
                       </FormControl>
+                      <FormDescription>
+                        Stored as metadata for the marketplace UI; not a factory
+                        permission field.
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -894,25 +1338,88 @@ export function IssuanceForm() {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="complianceRequirements.trustedKycProvider"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Trusted KYC Provider Wallet</FormLabel>
-                      <FormControl>
+                <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div>
+                    <FormLabel>Trusted Claim Issuers</FormLabel>
+                    <p className="mt-1 text-sm text-slate-600">
+                      These wallets are written into this token&apos;s trusted
+                      issuers registry after deployment. Add at least one
+                      issuer now; additional topic issuers can be added later
+                      from Personnel.
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    {claimIssuers.map((issuer, index) => (
+                      <div
+                        key={index}
+                        className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_140px_auto]"
+                      >
                         <Input
-                          placeholder="e.g., zig1..."
-                          {...field}
+                          value={issuer.address}
+                          placeholder="KYC/AML issuer wallet, e.g. zig1..."
+                          onChange={(event) =>
+                            updateClaimIssuer(
+                              index,
+                              "address",
+                              event.target.value,
+                            )
+                          }
                         />
-                      </FormControl>
-                      <FormDescription>
-                        The wallet address authorized to issue KYC claims for this asset.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                        <Select
+                          value={issuer.topic}
+                          onValueChange={(value) =>
+                            updateClaimIssuer(index, "topic", value)
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Topic" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {CLAIM_TOPICS.map((topic) => (
+                              <SelectItem
+                                key={topic.id}
+                                value={String(topic.id)}
+                              >
+                                {topic.id} - {topic.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() =>
+                            setClaimIssuers((current) =>
+                              current.filter((_, rowIndex) => rowIndex !== index),
+                            )
+                          }
+                          disabled={claimIssuers.length === 1}
+                          aria-label="Remove trusted issuer"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      setClaimIssuers((current) => [
+                        ...current,
+                        { address: "", topic: "1" },
+                      ])
+                    }
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Claim Issuer
+                  </Button>
+                </div>
+
+                {renderComplianceModules()}
               </div>
             </motion.div>
           )}
@@ -931,7 +1438,7 @@ export function IssuanceForm() {
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                 <p className="font-semibold text-slate-900 mb-2">
-                  Wallet mapping for this project
+                  Contract deployment sequence
                 </p>
                 <div className="grid gap-2 md:grid-cols-3">
                   <div>
@@ -942,32 +1449,30 @@ export function IssuanceForm() {
                       {ROLE_WALLETS.platformOwner}
                     </div>
                     <p className="mt-1 text-xs">
-                      Connects wallet and creates the token. Usually not the
-                      long-term token owner.
+                      Must match the factory admin. This wallet signs the
+                      deployment transaction.
                     </p>
                   </div>
                   <div>
                     <div className="text-xs font-semibold uppercase text-slate-500">
-                      Issuer / fund operator
+                      Asset legal owner
                     </div>
                     <div className="font-mono text-xs break-all">
-                      {ROLE_WALLETS.fundStocks}
+                      {form.watch("assetDetails.legalOwner") || "Set in Step 1"}
                     </div>
                     <p className="mt-1 text-xs">
-                      Put this wallet in the token owner, issuer, and controller
-                      fields unless you intentionally split duties.
+                      Passed to factory as the asset owner/fund wallet.
                     </p>
                   </div>
                   <div>
                     <div className="text-xs font-semibold uppercase text-slate-500">
-                      KYC / AML issuer
+                      Trusted claim issuers
                     </div>
                     <div className="font-mono text-xs break-all">
-                      {ROLE_WALLETS.kycIssuer}
+                      {claimIssuers.length} configured
                     </div>
                     <p className="mt-1 text-xs">
-                      Managed in Personnel/TIR. Do not enter here unless this
-                      wallet also operates the token.
+                      Added to the new token&apos;s TIR after deployment.
                     </p>
                   </div>
                 </div>
@@ -1037,20 +1542,42 @@ export function IssuanceForm() {
 
                 <FormField
                   control={form.control}
-                  name="tokenDetails.owner"
+                  name="tokenDetails.initialSupply"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Token Admin Owner Wallet</FormLabel>
+                      <FormLabel>Initial Supply</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder={`e.g., ${ROLE_WALLETS.fundStocks}`}
+                          type="number"
+                          {...field}
+                          onChange={(e) =>
+                            field.onChange(parseInt(e.target.value || "0", 10))
+                          }
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Tokens minted at deployment. Keep 0 if investors will
+                        request issuance after KYC.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="tokenDetails.initialHolder"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Initial Holder Wallet</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Defaults to legal owner"
                           {...field}
                         />
                       </FormControl>
                       <FormDescription>
-                        Can change token roles, add agents, pause, and perform
-                        owner-level administration. Usually the issuer/fund
-                        operator wallet.
+                        Receives initial supply if it is greater than 0.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -1070,37 +1597,14 @@ export function IssuanceForm() {
                         />
                       </FormControl>
                       <FormDescription>
-                        Can submit/perform token issuance actions. Usually the
-                        same issuer/fund operator wallet.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="tokenDetails.controller"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Issuance Approval Controller Wallet</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={`e.g., ${ROLE_WALLETS.fundStocks}`}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        Approves issuance/redemption requests. Use the
-                        issuer/fund operator wallet, or a separate control
-                        wallet if approvals must be segregated.
+                        Set on the token after deployment so this wallet can
+                        handle issuance workflows.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
-
               {/* Document Upload */}
               <div className="space-y-4">
                 <FormLabel>Supporting Documents</FormLabel>

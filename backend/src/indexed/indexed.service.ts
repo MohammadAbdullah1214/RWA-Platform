@@ -12,7 +12,11 @@ export class IndexedService {
   }
 
   listAssets() {
-    return this.prisma.asset.findMany({ orderBy: { updatedAt: "desc" } });
+    return this.prisma.$queryRaw`
+      SELECT *
+      FROM "Asset"
+      ORDER BY "updatedAt" DESC
+    `;
   }
 
   listTokens() {

@@ -41,6 +41,14 @@ model Asset {
   description    String?
   issuerWallet   String?
   legalOwner     String?
+  tokenOwner     String?
+  tokenController String?
+  identityRegistry String?
+  trustedIssuersRegistry String?
+  trustedIssuers Json?
+  claimTopicsRegistry String?
+  complianceContract String?
+  complianceModules Json?
   metadata       Json?
   deployedAt     DateTime?
   lifecycleState String   @default("ISSUED")
